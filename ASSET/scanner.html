@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="assets/css/fund.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>E-Badge Check-in | azm Academy</title>
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        :root {
+            --navy: #002650;
+            --gold: #CBA886;
+            --white: #ffffff;
+            --ok: #1f8a5b;
+            --warn: #c47b1a;
+            --err: #c43c4a;
+            --muted: #5b6b7c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: "Fund", Tahoma, sans-serif;
+            background: #06111d;
+            color: var(--white);
+        }
+
+        body {
+            min-height: 100dvh;
+            padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+        }
+
+        .wrap {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand img {
+            width: 42px;
+            height: auto;
+        }
+
+        .brand h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: #b7c2ce;
+        }
+
+        .laser {
+            margin-bottom: 14px;
+        }
+
+        .laser label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .reader-shell {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            max-height: min(58dvh, 520px);
+            border-radius: 18px;
+            background: #0b1a2a;
+            border: 1px solid rgba(203, 168, 134, 0.35);
+        }
+
+        #reader,
+        #reader__scan_region {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+        }
+
+        #reader video,
+        #reader__scan_region video,
+        #reader__scan_region canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 18px;
+            display: block;
+        }
+
+        #reader__dashboard_section {
+            display: none !important;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin: 14px 0 16px;
+        }
+
+        .actions button {
+            width: 100%;
+        }
+
+        button {
+            appearance: none;
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 16px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-gold {
+            flex: 1;
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result {
+            display: none;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.ok {
+            background: rgba(31, 138, 91, 0.16);
+            border-color: rgba(31, 138, 91, 0.45);
+        }
+
+        .result.warn {
+            background: rgba(196, 123, 26, 0.16);
+            border-color: rgba(196, 123, 26, 0.45);
+        }
+
+        .result.err {
+            background: rgba(196, 60, 74, 0.16);
+            border-color: rgba(196, 60, 74, 0.45);
+        }
+
+        .result h2 {
+            font-size: 1.15rem;
+            margin-bottom: 4px;
+        }
+
+        .result .meta {
+            color: #d5dde6;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .manual {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .manual input {
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0b1a2a;
+            color: var(--white);
+            border-radius: 12px;
+            padding: 12px;
+            font: inherit;
+        }
+
+        .history h3 {
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .settings-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            background: #0b1a2a;
+            color: var(--gold);
+            border: 1px solid rgba(203, 168, 134, 0.45);
+        }
+
+        .settings-btn svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+        }
+
+        .seat {
+            margin: 8px 0 16px;
+            text-align: center;
+        }
+
+        .seat-action {
+            margin: 0 0 16px;
+            text-align: center;
+        }
+
+        .seat-action[hidden] {
+            display: none;
+        }
+
+        .seat-action-guest {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .seat-action-status {
+            color: #d5dde6;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .seat-action .btn-gold,
+        .seat-action .btn-ghost {
+            width: 100%;
+        }
+
+        .seat-action .btn-ghost:disabled {
+            opacity: 1;
+            color: #8ee0b5;
+            border-color: rgba(31, 138, 91, 0.55);
+            background: rgba(31, 138, 91, 0.16);
+            cursor: default;
+        }
+
+        .seat-label {
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .seat-code {
+            font-size: 100px;
+            line-height: 0.95;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            word-break: break-word;
+        }
+
+        .seat-code.is-empty {
+            font-size: 48px;
+        }
+
+        .seat-code.is-table {
+            font-size: clamp(34px, 8.5vw, 56px);
+            line-height: 1.05;
+            word-break: normal;
+        }
+
+        .history ul {
+            max-height: 52vh;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .history li {
+            list-style: none;
+            padding: 10px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.9rem;
+        }
+
+        .history .when {
+            color: #9aabbb;
+            font-size: 0.78rem;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: #9aabbb;
+            margin-top: 8px;
+            min-height: 1.2em;
+        }
+
+        .chooser h2 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .chooser .lead {
+            color: #b7c2ce;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .device-choice {
+            width: 100%;
+            text-align: left;
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: #0b1a2a;
+            color: var(--white);
+            border: 1px solid rgba(203, 168, 134, 0.35);
+        }
+
+        .device-choice small {
+            display: block;
+            margin-top: 4px;
+            color: #9aabbb;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .chooser[hidden],
+        #scanApp[hidden] {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="top">
+            <div class="brand">
+                <div>
+                    <h1>EventPass</h1>
+                    <p id="brandNote">Barcode scanner</p>
+                </div>
+            </div>
+            <button class="settings-btn" id="btnChangeDevice" type="button" aria-label="Settings" title="Settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 1-2 0 1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 1 0-2 1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-.6 1.65 1.65 0 0 1 2 0 1.65 1.65 0 0 0 1 .6 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 .6 1 1.65 1.65 0 0 1 0 2 1.65 1.65 0 0 0-.6 1z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="laser" id="scanField">
+            <label for="laserInput">Barcode scanner</label>
+            <div class="manual">
+                <input id="laserInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Scan the E-Badge — the code appears here" aria-label="Barcode scanner" />
+            </div>
+            <div class="status" id="laserStatus">Click this page so it is in front, then scan. If Notepad is the front window, the code goes there instead.</div>
+        </div>
+
+        <div class="chooser" id="chooser" hidden>
+            <h2>Settings</h2>
+            <p class="lead">Cameras are listed here. A barcode reader does not appear by name — scan a badge and it checks in from the box above.</p>
+            <div class="device-list" id="deviceList"></div>
+            <button class="btn-gold" id="btnFindCameras" type="button">Find cameras</button>
+            <div class="status" id="cameraStatus">Camera is off.</div>
+            <div class="actions">
+                <button class="btn-gold" id="btnCamera" type="button">Start camera</button>
+            </div>
+        </div>
+
+        <div id="scanApp">
+            <div class="reader-shell" hidden>
+                <div id="reader"></div>
+            </div>
+
+            <div class="result" id="resultBox">
+                <h2 id="resultTitle"></h2>
+                <div class="meta" id="resultMeta"></div>
+            </div>
+
+
+        </div>
+
+        <div class="seat" id="seatDisplay" hidden>
+            <div class="seat-label">Seat</div>
+            <div class="seat-code" id="seatCode"></div>
+        </div>
+
+        <div class="seat-action" id="seatAction" hidden>
+            <p class="seat-action-guest" id="seatActionGuest"></p>
+            <p class="seat-action-status" id="seatActionStatus"></p>
+            <button class="btn-gold" id="btnMarkSeated" type="button">✓ Mark as Seated</button>
+            <div class="status" id="seatActionNote"></div>
+        </div>
+
+        <div class="history">
+            <h3 id="sessionLabel">Scan history</h3>
+            <ul id="historyList">
+                <li>Scan a badge to see this guest's scans.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var API_BASE = "https://udcwebapi2025-avdxdce9gngffkgx.uaenorth-01.azurewebsites.net";
+
+            function isExcellenceAwards(params) {
+                var host = (location.hostname || "").toLowerCase();
+                if (host === "excellenceawards2026.com" || host === "www.excellenceawards2026.com") return true;
+                var eventName = (params.get("eventname") || "").trim().toLowerCase();
+                return eventName === "excellenceawards" || params.has("cmc");
+            }
+            var eventApi = "AZM";
+            var scanner = null;
+            var running = false;
+            var busy = false;
+            var lastCode = "";
+            var lastAt = 0;
+            var selectedCameraId = "";
+            var laserMode = false;
+            var currentGuest = null;
+            var markingSeat = false;
+
+            var cameraBtn = document.getElementById("btnCamera");
+            var cameraStatus = document.getElementById("cameraStatus");
+
+            function setCameraButton(isRunning) {
+                running = !!isRunning;
+                cameraBtn.textContent = running ? "Stop camera" : "Start camera";
+                cameraBtn.className = running ? "btn-ghost" : "btn-gold";
+                cameraBtn.disabled = false;
+            }
+            var resultBox = document.getElementById("resultBox");
+            var resultTitle = document.getElementById("resultTitle");
+            var resultMeta = document.getElementById("resultMeta");
+            var historyList = document.getElementById("historyList");
+            var sessionLabel = document.getElementById("sessionLabel");
+
+            function restoreGuidHyphens(value) {
+                return String(value || "").replace(/([0-9a-fA-F]{8})\/([0-9a-fA-F]{4})\/([0-9a-fA-F]{4})\/([0-9a-fA-F]{4})\/([0-9a-fA-F]{12})/g, "$1-$2-$3-$4-$5");
+            }
+
+            function extractUniqueId(raw) {
+                var value = restoreGuidHyphens((raw || "").trim());
+                if (!value) return "";
+                var fromPath = value.match(/\/(?:e-badge|qr-card|wallet)\/([^/?#]+)/i);
+                if (fromPath) return decodeURIComponent(fromPath[1]).replace(/\.pkpass$/i, "");
+                try {
+                    var url = new URL(value);
+                    var fromQuery = (url.searchParams.get("uniqueId") || url.searchParams.get("UniqueId") || "").trim();
+                    if (fromQuery) return fromQuery;
+                } catch (e) {}
+                var match = value.match(/[?&]uniqueId=([^&#]+)/i);
+                return match ? decodeURIComponent(match[1]) : value;
+            }
+
+            function showResult(type, title, meta) {
+                resultBox.className = "result show " + type;
+                resultTitle.textContent = title;
+                resultMeta.innerHTML = meta;
+            }
+
+            function beep(ok) {
+                try {
+                    var ctx = new(window.AudioContext || window.webkitAudioContext)();
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.value = ok ? 880 : 220;
+                    gain.gain.value = 0.05;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    setTimeout(function() {
+                        osc.stop();
+                        ctx.close();
+                    }, 140);
+                } catch (e) {}
+            }
+
+            var seatLabels = {};
+            var seatLabelsReady = null;
+
+            function padSeat(n) {
+                var text = String(n);
+                while (text.length < 3) text = "0" + text;
+                return text;
+            }
+
+            function displayForStoredSeat(code) {
+                var key = String(code || "").trim().toUpperCase();
+                if (!key) return "";
+                return seatLabels[key] || String(code).trim();
+            }
+
+            function rowFaceCode(value) {
+                var text = String(value || "").trim();
+                var match = /-\s*([A-Z]+\d+)$/i.exec(text);
+                return match ? match[1].toUpperCase() : text;
+            }
+
+            function indexSeatPlan(doc) {
+                seatLabels = {};
+                if (!doc || !doc.layouts || !doc.layouts.length) return;
+                var layout = doc.layouts[0];
+                for (var i = 0; i < doc.layouts.length; i++) {
+                    if (doc.layouts[i].id === doc.activeLayoutId) layout = doc.layouts[i];
+                }
+                var objects = layout.objects || [];
+                var tables = {};
+                var byTable = {};
+                objects.forEach(function(obj) {
+                    if (obj.type === "table") tables[obj.id] = obj;
+                    if (obj.type === "chair" && obj.tableId) {
+                        if (!byTable[obj.tableId]) byTable[obj.tableId] = [];
+                        byTable[obj.tableId].push(obj);
+                    }
+                });
+                Object.keys(byTable).forEach(function(tableId) {
+                    var chairs = byTable[tableId].sort(function(a, b) {
+                        return (a.slot || 0) - (b.slot || 0);
+                    });
+                    var table = tables[tableId];
+                    var number = table ? parseInt(table.tableNo, 10) : 0;
+                    var tableText = number ? ("Table " + number) : ((table && table.label) || "Table");
+                    chairs.forEach(function(chair, index) {
+                        var stored = String(chair.seatNumber || "").trim().toUpperCase();
+                        if (!stored) return;
+                        if (table && table.shape === "rows") {
+                            seatLabels[stored] = rowFaceCode(chair.seatNumber);
+                            return;
+                        }
+                        seatLabels[stored] = tableText + " - C-" + padSeat(index + 1);
+                    });
+                });
+            }
+
+            function loadSeatPlan() {
+                if (seatLabelsReady) return seatLabelsReady;
+                seatLabelsReady = fetch(API_BASE + "/api/" + eventApi + "/seats/map", {
+                    cache: "no-store"
+                }).then(function(res) {
+                    return res.ok ? res.text() : "";
+                }).then(function(svgText) {
+                    if (!svgText || svgText.indexOf("<svg") === -1) return;
+                    var xml = new DOMParser().parseFromString(svgText, "image/svg+xml");
+                    var meta = xml.querySelector("[id='azm-seat-layout']");
+                    if (!meta || !meta.textContent) return;
+                    var data = JSON.parse(meta.textContent);
+                    if (data && data.version === 2) indexSeatPlan(data);
+                }).catch(function() {
+                    seatLabelsReady = null;
+                });
+                return seatLabelsReady;
+            }
+
+            function showSeat(code) {
+                var box = document.getElementById("seatDisplay");
+                var value = document.getElementById("seatCode");
+                if (!box || !value) return;
+                box.hidden = false;
+                if (code) {
+                    value.textContent = code;
+                    value.className = code.indexOf("Table ") === 0 ? "seat-code is-table" : "seat-code";
+                } else {
+                    value.textContent = "No seat";
+                    value.className = "seat-code is-empty";
+                }
+            }
+
+            function hideSeat() {
+                var box = document.getElementById("seatDisplay");
+                if (box) box.hidden = true;
+            }
+
+            function hideSeatAction() {
+                var box = document.getElementById("seatAction");
+                if (box) box.hidden = true;
+                currentGuest = null;
+                markingSeat = false;
+            }
+
+            function renderSeatAction(guest) {
+                currentGuest = guest;
+                var box = document.getElementById("seatAction");
+                var guestEl = document.getElementById("seatActionGuest");
+                var statusEl = document.getElementById("seatActionStatus");
+                var btn = document.getElementById("btnMarkSeated");
+                var note = document.getElementById("seatActionNote");
+                if (!box || !guestEl || !statusEl || !btn || !note) return;
+                box.hidden = false;
+                var who = guest.name || "Guest";
+                if (guest.company) who += " · " + guest.company;
+                if (guest.position) who += " · " + guest.position;
+                guestEl.textContent = who;
+                note.textContent = "";
+                if (!guest.seat) {
+                    statusEl.textContent = "No Seat Assigned";
+                    btn.hidden = true;
+                    note.textContent = "This guest does not have an assigned seat.";
+                    return;
+                }
+                btn.hidden = false;
+                if (guest.isSeated) {
+                    statusEl.textContent = "Seat: " + guest.seat;
+                    btn.disabled = true;
+                    btn.textContent = "✓ Already Seated";
+                    btn.className = "btn-ghost";
+                    note.textContent = guest.seatedAt ? ("Seated at: " + formatTime(guest.seatedAt)) : "✓ Seated";
+                    return;
+                }
+                statusEl.textContent = "Seat: " + guest.seat + " · Not seated";
+                btn.disabled = false;
+                btn.textContent = "✓ Mark as Seated";
+                btn.className = "btn-gold";
+            }
+
+            function markSeated() {
+                if (!currentGuest || !currentGuest.uniqueId || !currentGuest.seat || currentGuest.isSeated || markingSeat) return;
+                markingSeat = true;
+                var btn = document.getElementById("btnMarkSeated");
+                var note = document.getElementById("seatActionNote");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "Marking…";
+                }
+                if (note) note.textContent = "";
+                fetch(API_BASE + "/api/" + eventApi + "/seats/mark-seated?uniqueId=" + encodeURIComponent(currentGuest.uniqueId), {
+                    method: "POST",
+                    mode: "cors",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }).then(function(res) {
+                    return res.text().then(function(text) {
+                        var body = {};
+                        try {
+                            body = text ? JSON.parse(text) : {};
+                        } catch (e) {}
+                        return {
+                            ok: res.ok,
+                            status: res.status,
+                            body: body
+                        };
+                    });
+                }).then(function(result) {
+                    var body = result.body || {};
+                    var message = body.message || body.Message || "";
+                    if (!result.ok) {
+                        if (note) note.textContent = message || "Could not mark this guest as seated.";
+                        if (result.status === 409) {
+                            renderSeatAction({
+                                uniqueId: currentGuest.uniqueId,
+                                name: currentGuest.name,
+                                company: currentGuest.company,
+                                position: currentGuest.position,
+                                seat: ""
+                            });
+                        } else if (btn && currentGuest && !currentGuest.isSeated) {
+                            btn.disabled = false;
+                            btn.textContent = "✓ Mark as Seated";
+                            btn.className = "btn-gold";
+                        }
+                        return;
+                    }
+                    currentGuest.isSeated = true;
+                    currentGuest.seatedAt = body.seatedAt || body.SeatedAt || new Date().toISOString();
+                    renderSeatAction(currentGuest);
+                    if (note) {
+                        var whenSeated = currentGuest.seatedAt ? (" Seated at: " + formatTime(currentGuest.seatedAt)) : "";
+                        note.textContent = (body.alreadySeated || body.AlreadySeated) ?
+                            ("Guest is already seated." + whenSeated) :
+                            ("Guest marked as seated." + whenSeated);
+                    }
+                    beep(true);
+                }).catch(function() {
+                    if (note) note.textContent = "Could not reach the check-in API.";
+                    if (btn && currentGuest && !currentGuest.isSeated) {
+                        btn.disabled = false;
+                        btn.textContent = "✓ Mark as Seated";
+                        btn.className = "btn-gold";
+                    }
+                }).finally(function() {
+                    markingSeat = false;
+                });
+            }
+
+            function showGuestHistory(name, checks) {
+                var rows = (checks || []).map(function(item, index) {
+                    var whenRaw = item.checkedInOn || item.CheckedInOn || "";
+                    var whenMs = Date.parse(String(whenRaw));
+                    if (isNaN(whenMs)) {
+                        var iso = /Z$|[+-]\d{2}:\d{2}$/.test(String(whenRaw)) ? String(whenRaw) : String(whenRaw).replace(" ", "T") + "Z";
+                        whenMs = Date.parse(iso);
+                    }
+                    return {
+                        when: formatTime(whenRaw),
+                        whenMs: isNaN(whenMs) ? 0 : whenMs,
+                        returning: index > 0,
+                        n: index + 1
+                    };
+                });
+                rows.sort(function(a, b) {
+                    return b.whenMs - a.whenMs;
+                });
+                if (sessionLabel) {
+                    sessionLabel.textContent = (name || "Guest") + " · " + rows.length + " scan" + (rows.length === 1 ? "" : "s");
+                }
+                if (!historyList) return;
+                if (!rows.length) {
+                    historyList.innerHTML = "<li>No scans yet.</li>";
+                    return;
+                }
+                historyList.innerHTML = rows.map(function(row) {
+                    return "<li><strong>" + (row.returning ? "Return" : "First entry") + "</strong> · scan " + row.n +
+                        "<div class=\"when\">" + esc(row.when) + "</div></li>";
+                }).join("");
+            }
+
+            function addHistory(name, checks) {
+                showGuestHistory(name, checks);
+            }
+
+            function getViewerTimeZoneLabel() {
+                try {
+                    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
+                    var parts = new Intl.DateTimeFormat(undefined, {
+                        timeZoneName: 'shortOffset'
+                    }).formatToParts(new Date());
+                    var offset = '';
+                    for (var i = 0; i < parts.length; i++) {
+                        if (parts[i].type === 'timeZoneName') offset = parts[i].value;
+                    }
+                    return offset ? zone + ' · ' + offset : zone;
+                } catch (e) {
+                    return 'local';
+                }
+            }
+
+            function esc(value) {
+                return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
+                    return ({
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    })[ch];
+                });
+            }
+
+            function formatTime(value) {
+                if (!value) return '';
+                var raw = String(value).trim();
+                var iso = /Z$|[+-]\d{2}:\d{2}$/.test(raw) ? raw : raw.replace(' ', 'T') + 'Z';
+                var date = new Date(iso);
+                if (isNaN(date.getTime())) return raw;
+                var options = {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true,
+                    timeZoneName: 'shortOffset'
+                };
+                try {
+                    return date.toLocaleString(undefined, options);
+                } catch (e) {
+                    options.timeZoneName = 'short';
+                    return date.toLocaleString(undefined, options);
+                }
+            }
+
+            function recordCheckIn(raw) {
+                var uniqueId = extractUniqueId(raw);
+                if (!uniqueId) {
+                    showResult("err", "No E-Badge value", "The scan did not contain a guest id.");
+                    return Promise.resolve();
+                }
+
+                var now = Date.now();
+                if (uniqueId === lastCode && now - lastAt < 4000) {
+                    return Promise.resolve();
+                }
+                lastCode = uniqueId;
+                lastAt = now;
+                if (busy) return Promise.resolve();
+                busy = true;
+
+                showResult("warn", "Checking in…", uniqueId);
+                hideSeat();
+                hideSeatAction();
+
+                return fetch(API_BASE + "/api/" + eventApi + "/check-in?uniqueId=" + encodeURIComponent(uniqueId), {
+                    method: "POST",
+                    mode: "cors",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }).then(function(res) {
+                    return res.text().then(function(text) {
+                        var body = {};
+                        try {
+                            body = text ? JSON.parse(text) : {};
+                        } catch (e) {}
+                        return {
+                            ok: res.ok,
+                            status: res.status,
+                            body: body
+                        };
+                    });
+                }).then(function(result) {
+                    var body = result.body || {};
+                    if (result.status === 404) {
+                        beep(false);
+                        hideSeat();
+                        hideSeatAction();
+                        showResult("err", "Guest not found", "This E-Badge is not in the azm Academy guest list.");
+                        if (sessionLabel) sessionLabel.textContent = "Scan history";
+                        if (historyList) historyList.innerHTML = "<li>Guest not found.</li>";
+                        return;
+                    }
+                    if (!result.ok) {
+                        beep(false);
+                        hideSeat();
+                        hideSeatAction();
+                        showResult("err", "Check-in failed", body.message || body.Message || "The API did not accept this scan.");
+                        return;
+                    }
+
+                    var name = body.fullName || body.FullName || "Guest";
+                    var status = body.status || body.Status || "";
+                    var company = body.company || body.Company || "";
+                    var position = body.position || body.Position || "";
+                    var seat = (body.seatCode || body.SeatCode || "").toString().trim();
+                    var seatedAt = body.seatedAt || body.SeatedAt || "";
+                    var isSeated = !!(body.isSeated || body.IsSeated || seatedAt);
+                    var count = body.checkInCount || body.CheckInCount || 1;
+                    var returningGuest = !!(body.alreadyCheckedIn || body.AlreadyCheckedIn);
+                    var when = formatTime(body.checkedInOn || body.CheckedInOn);
+                    var previous = body.previousNames || body.PreviousNames || [];
+                    var previousHtml = "";
+                    if (previous.length) {
+                        previousHtml = "<br>Names used before:<br>" + previous.map(function(item) {
+                            return esc(item);
+                        }).join("<br>");
+                    }
+                    var type = returningGuest ? "warn" : "ok";
+                    var title = returningGuest ? "Already checked in" : "Checked in";
+                    beep(true);
+                    return loadSeatPlan().then(function() {
+                        var label = seat ? displayForStoredSeat(seat) : "";
+                        showSeat(label);
+                        showResult(type, title,
+                            "<strong>" + esc(name) + "</strong>" +
+                            (company ? "<br>" + esc(company) : "") +
+                            (position ? "<br>" + esc(position) : "") +
+                            "<br>Status: " + esc(status) + "<br>" +
+                            "Check-ins: " + count + "<br>" +
+                            esc(when) + previousHtml);
+                        renderSeatAction({
+                            uniqueId: body.uniqueId || body.UniqueId || uniqueId,
+                            name: name,
+                            company: company,
+                            position: position,
+                            seat: label,
+                            isSeated: isSeated,
+                            seatedAt: seatedAt
+                        });
+                        addHistory(name, body.checkIns || body.CheckIns || []);
+                    });
+                }).catch(function(err) {
+                    beep(false);
+                    hideSeat();
+                    hideSeatAction();
+                    showResult("err", "Network error", "Could not reach the check-in API.");
+                    console.error(err);
+                }).finally(function() {
+                    busy = false;
+                });
+            }
+
+            function getQrBoxSize(viewfinderWidth, viewfinderHeight) {
+                var edge = Math.min(viewfinderWidth, viewfinderHeight);
+                var size = Math.floor(edge * 0.72);
+                if (size < 140) size = Math.max(100, edge - 32);
+                if (size > edge) size = Math.max(80, edge - 16);
+                return {
+                    width: size,
+                    height: size
+                };
+            }
+
+            function startCamera() {
+                if (running) return;
+                if (!window.Html5Qrcode) {
+                    cameraStatus.textContent = "Scanner library failed to load.";
+                    return;
+                }
+                scanner = scanner || new Html5Qrcode("reader");
+                cameraBtn.disabled = true;
+                cameraStatus.textContent = "Starting camera…";
+                var source = selectedCameraId ? {
+                    deviceId: {
+                        exact: selectedCameraId
+                    }
+                } : {
+                    facingMode: "environment"
+                };
+                scanner.start(source, {
+                        fps: 10,
+                        aspectRatio: 3 / 4,
+                        qrbox: getQrBoxSize
+                    },
+                    function(decodedText) {
+                        recordCheckIn(decodedText);
+                    },
+                    function() {}
+                ).then(function() {
+                    setCameraButton(true);
+                    if (readerShell) readerShell.hidden = false;
+                    if (chooser) chooser.hidden = true;
+                    cameraStatus.textContent = "Point the camera at the guest E-Badge.";
+                }).catch(function(err) {
+                    setCameraButton(false);
+                    cameraStatus.textContent = "Camera permission is required to scan.";
+                    console.error(err);
+                });
+            }
+
+            function stopCamera() {
+                if (!scanner || !running) return;
+                cameraBtn.disabled = true;
+                scanner.stop().then(function() {
+                    setCameraButton(false);
+                    if (readerShell) readerShell.hidden = true;
+                    cameraStatus.textContent = "Camera is off.";
+                }).catch(function() {
+                    setCameraButton(false);
+                    if (readerShell) readerShell.hidden = true;
+                    cameraStatus.textContent = "Camera is off.";
+                });
+            }
+
+            cameraBtn.addEventListener("click", function() {
+                if (running) stopCamera();
+                else startCamera();
+            });
+
+            var laserInput = document.getElementById("laserInput");
+            var wedgeTimer = null;
+            var scanSettled = false;
+
+            function focusLaser() {
+                if (!laserInput || document.activeElement === laserInput) return;
+                try {
+                    laserInput.focus({
+                        preventScroll: true
+                    });
+                } catch (e) {
+                    laserInput.focus();
+                }
+            }
+
+            function scanChar(e) {
+                if (e.key && e.key.length === 1) return e.key;
+                var named = e.code || "";
+                if (/^Key[A-Z]$/.test(named)) {
+                    var letter = named.charAt(3);
+                    return e.shiftKey ? letter : letter.toLowerCase();
+                }
+                if (/^Digit[0-9]$/.test(named)) return named.charAt(5);
+                if (/^Numpad[0-9]$/.test(named)) return named.charAt(6);
+                if (named === "Minus") return e.shiftKey ? "_" : "-";
+                if (named === "Equal") return e.shiftKey ? "+" : "=";
+                if (named === "Slash") return "/";
+                if (named === "Backslash") return "\\";
+                if (named === "Period") return ".";
+                if (named === "Comma") return ",";
+                if (named === "Semicolon") return e.shiftKey ? ":" : ";";
+                if (named === "Quote") return e.shiftKey ? "\"" : "'";
+                if (named === "BracketLeft") return e.shiftKey ? "{" : "[";
+                if (named === "BracketRight") return e.shiftKey ? "}" : "]";
+                var code = e.keyCode || e.which || 0;
+                if (code >= 48 && code <= 57) return String.fromCharCode(code);
+                if (code >= 96 && code <= 105) return String(code - 96);
+                if (code >= 65 && code <= 90) {
+                    var fromCode = String.fromCharCode(code);
+                    return e.shiftKey ? fromCode : fromCode.toLowerCase();
+                }
+                return "";
+            }
+
+            function markHeard(text) {
+                var status = document.getElementById("laserStatus");
+                if (!status) return;
+                status.textContent = text;
+            }
+
+            function submitLaser(raw) {
+                var value = restoreGuidHyphens(String(raw || "").replace(/[\r\n\t]+/g, "").trim());
+                clearTimeout(wedgeTimer);
+                if (!value) return;
+                scanSettled = true;
+                if (laserInput) laserInput.value = value;
+                markHeard("Checking in…");
+                if (chooser) chooser.hidden = true;
+                if (!running) {
+                    laserMode = true;
+                    showScanApp();
+                    applyMode();
+                    if (brandNote) brandNote.textContent = "Barcode scanner";
+                }
+                recordCheckIn(value);
+                focusLaser();
+            }
+
+            function queueScanSubmit() {
+                clearTimeout(wedgeTimer);
+                wedgeTimer = setTimeout(function() {
+                    var value = laserInput ? laserInput.value.trim() : "";
+                    if (value.length >= 4 && !scanSettled) submitLaser(value);
+                }, 500);
+            }
+
+            document.addEventListener("keydown", function(e) {
+                var submitKey = e.key === "Enter" || e.key === "Tab" || e.key === "NumpadEnter";
+                if (submitKey) {
+                    var ready = laserInput ? laserInput.value.trim() : "";
+                    if (!ready) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    submitLaser(ready);
+                    return;
+                }
+                var ch = scanChar(e);
+                if (!ch || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (!laserInput) return;
+                if (scanSettled) {
+                    laserInput.value = "";
+                    scanSettled = false;
+                }
+                if (document.activeElement !== laserInput) {
+                    e.preventDefault();
+                    laserInput.value += ch;
+                    focusLaser();
+                }
+                markHeard("Reading: " + laserInput.value);
+                queueScanSubmit();
+            }, true);
+
+            if (laserInput) {
+                laserInput.addEventListener("input", function() {
+                    if (scanSettled) return;
+                    if (laserInput.value) markHeard("Reading: " + laserInput.value);
+                    queueScanSubmit();
+                });
+            }
+
+            window.addEventListener("blur", function() {
+                markHeard("This page is behind another window. Click here, then scan. Notepad keeps the code when Notepad is in front.");
+            });
+            window.addEventListener("focus", function() {
+                focusLaser();
+                markHeard("Ready. Scan now. The code will appear in the box.");
+            });
+            document.addEventListener("visibilitychange", function() {
+                if (!document.hidden) focusLaser();
+            });
+            document.addEventListener("click", function(e) {
+                if (e.target.closest("button, a, input, textarea, select")) return;
+                focusLaser();
+            });
+
+            var chooser = document.getElementById("chooser");
+            var scanApp = document.getElementById("scanApp");
+            var deviceList = document.getElementById("deviceList");
+            var findCamerasBtn = document.getElementById("btnFindCameras");
+            var brandNote = document.getElementById("brandNote");
+            var laserBlock = document.querySelector(".laser");
+            var readerShell = document.querySelector(".reader-shell");
+
+            function cameraLabel(device, index) {
+                var label = (device.label || "").trim();
+                if (!label) return "Camera " + (index + 1);
+                return label;
+            }
+
+            function showChooser() {
+                chooser.hidden = !chooser.hidden;
+                if (!chooser.hidden) loadDevices();
+            }
+
+            function showScanApp() {
+                scanApp.hidden = false;
+            }
+
+            function applyMode() {
+                if (readerShell) readerShell.hidden = laserMode || !running;
+            }
+
+            function setInputKind(kind) {
+                var input = document.getElementById("laserInput");
+                var label = laserBlock ? laserBlock.querySelector("label") : null;
+                var status = document.getElementById("laserStatus");
+                var isKeyboard = kind === "keyboard";
+                if (label) label.textContent = isKeyboard ? "Wireless barcode scanner" : "Laser scanner";
+                if (input) {
+                    input.setAttribute("aria-label", isKeyboard ? "Wireless barcode scanner" : "Laser scanner");
+                    input.placeholder = "Scan the E-Badge — the code appears here";
+                    input.inputMode = "text";
+                }
+                if (status) {
+                    status.textContent = "Scan the badge. Check-in runs as soon as the code appears.";
+                }
+            }
+
+            function chooseLaser() {
+                if (running) stopCamera();
+                laserMode = true;
+                selectedCameraId = "";
+                chooser.hidden = true;
+                showScanApp();
+                applyMode();
+                setInputKind("laser");
+                if (brandNote) brandNote.textContent = "Laser scanner";
+                focusLaser();
+            }
+
+            function chooseKeyboard() {
+                if (running) stopCamera();
+                laserMode = true;
+                selectedCameraId = "";
+                chooser.hidden = true;
+                showScanApp();
+                applyMode();
+                setInputKind("keyboard");
+                if (brandNote) brandNote.textContent = "Barcode scanner";
+                focusLaser();
+            }
+
+            function chooseCamera(deviceId, label) {
+                laserMode = false;
+                selectedCameraId = deviceId || "";
+                showScanApp();
+                if (brandNote) brandNote.textContent = label || "Camera";
+                if (running) {
+                    stopCamera();
+                    setTimeout(startCamera, 400);
+                } else {
+                    startCamera();
+                }
+            }
+
+            function loadDevices() {
+                var list = navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ?
+                    navigator.mediaDevices.enumerateDevices() :
+                    Promise.resolve([]);
+                list.then(function(devices) {
+                    var cameras = (devices || []).filter(function(device) {
+                        return device.kind === "videoinput";
+                    });
+                    var html = cameras.map(function(device, index) {
+                        var label = cameraLabel(device, index);
+                        return '<button class="device-choice" type="button" data-camera="' + esc(device.deviceId) + '" data-label="' + esc(label) + '">' +
+                            esc(label) + '<small>Camera</small></button>';
+                    }).join("");
+                    html += '<button class="device-choice" type="button" data-keyboard="1">Wireless barcode scanner<small>WM930 and any scanner that types</small></button>';
+                    html += '<button class="device-choice" type="button" data-laser="1">Laser scanner<small>MUNBYN and any other laser</small></button>';
+                    deviceList.innerHTML = html;
+                    if (findCamerasBtn) {
+                        var unnamed = cameras.some(function(device) {
+                            return !(device.label || "").trim();
+                        });
+                        findCamerasBtn.hidden = cameras.length > 0 && !unnamed;
+                        findCamerasBtn.textContent = cameras.length ? "Show camera names" : "Find cameras";
+                    }
+                }).catch(function() {
+                    deviceList.innerHTML = '<button class="device-choice" type="button" data-keyboard="1">Wireless barcode scanner<small>WM930 and any scanner that types</small></button>' +
+                        '<button class="device-choice" type="button" data-laser="1">Laser scanner<small>MUNBYN and any other laser</small></button>';
+                });
+            }
+
+            deviceList.addEventListener("click", function(e) {
+                var button = e.target.closest("button");
+                if (!button) return;
+                if (button.dataset.keyboard) {
+                    chooseKeyboard();
+                    return;
+                }
+                if (button.dataset.laser) {
+                    chooseLaser();
+                    return;
+                }
+                if (button.dataset.camera != null) chooseCamera(button.dataset.camera, button.dataset.label || "Camera");
+            });
+
+            if (findCamerasBtn) {
+                findCamerasBtn.addEventListener("click", function() {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        loadDevices();
+                        return;
+                    }
+                    findCamerasBtn.disabled = true;
+                    navigator.mediaDevices.getUserMedia({
+                        video: true
+                    }).then(function(stream) {
+                        stream.getTracks().forEach(function(track) {
+                            track.stop();
+                        });
+                    }).catch(function() {}).finally(function() {
+                        findCamerasBtn.disabled = false;
+                        loadDevices();
+                    });
+                });
+            }
+
+            document.getElementById("btnChangeDevice").addEventListener("click", showChooser);
+            var markBtn = document.getElementById("btnMarkSeated");
+            if (markBtn) markBtn.addEventListener("click", markSeated);
+            laserMode = true;
+            applyMode();
+            setInputKind("keyboard");
+            loadSeatPlan();
+            focusLaser();
+        })();
+    </script>
+</body>
+
+</html>

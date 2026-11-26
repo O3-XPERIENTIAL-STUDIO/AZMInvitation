@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>E-Badge | azm Academy</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="assets/css/fund.css" />
+  <style>
+    :root { --green:#025d4d; --gold:#d9a15b; --ink:#1f2937; --muted:#4b5563; --bg:#f2f4f7; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; font-family:"Fund", Arial, sans-serif; background:var(--bg); color:var(--ink); padding:0 0 40px; }
+    .hero img { display:block; width:100%; max-width:800px; margin:0 auto; background:#fff; }
+    .card { max-width:800px; margin:0 auto; background:#fff; padding:28px 28px 34px; text-align:center; }
+    h1 { font-size:1.6rem; margin-bottom:14px; }
+    p { font-size:1rem; line-height:1.65; color:var(--muted); margin:0 auto 14px; max-width:620px; }
+    .details { display:inline-block; text-align:left; background:var(--green); color:#fff; border-radius:10px; padding:16px 24px; margin:8px 0 20px; line-height:1.9; }
+    .details b { color:var(--gold); display:inline-block; min-width:70px; }
+    .btn { display:inline-block; min-width:170px; margin:6px; padding:14px 26px; border-radius:8px; border:2px solid var(--green); font-family:inherit; font-size:1.05rem; font-weight:600; text-decoration:none; cursor:pointer; }
+    .btn-primary { background:var(--green); color:#fff; }
+    .btn-outline { background:#fff; color:var(--green); }
+    .btn:disabled { opacity:.6; cursor:default; }
+    input { display:block; width:100%; max-width:420px; margin:8px auto; padding:13px 14px; border:1px solid #cfd6dd; border-radius:8px; font-family:inherit; font-size:1rem; }
+    .error { color:#b42318; min-height:1.4em; margin-top:10px; }
+    img.badge { display:block; width:100%; max-width:420px; margin:10px auto; border-radius:10px; background:var(--green); }
+    img.qr { width:220px; height:220px; margin:10px auto; display:block; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="hero"><img src="assets/email/azm-header.jpg" alt="azm Academy" /></div>
+  <main class="card">
+    <h1>E-Badge</h1>
+    <p>Please present this E-Badge at registration. It is personal and non-transferable.</p>
+    <img class="badge" id="badge" alt="E-Badge" />
+    <a class="btn btn-primary" id="save" href="#">Save E-Badge</a>
+    <a class="btn btn-outline hidden" id="wallet" href="#">Add to Apple Wallet</a>
+    <p class="error" id="err"></p>
+  </main>
+  <script>
+    (function () {
+      var API = "https://udcwebapi2025-avdxdce9gngffkgx.uaenorth-01.azurewebsites.net/api/AZM";
+      var q = new URLSearchParams(location.search);
+      var id = (q.get("id") || q.get("uniqueId") || "").trim();
+      if (!id) { document.getElementById("err").textContent = "This E-Badge link is missing the guest code."; return; }
+      var img = API + "/qr-card/" + encodeURIComponent(id);
+      document.getElementById("badge").src = img;
+      document.getElementById("save").href = img + "?download=1";
+      var ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod|Macintosh/i.test(ua) && !/Android/i.test(ua)) {
+        var w = document.getElementById("wallet");
+        w.href = API + "/wallet/" + encodeURIComponent(id);
+        w.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>

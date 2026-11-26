@@ -5,10 +5,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>azm Invitation Management System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
+        @font-face {
+            font-family: "Inter";
+            src: url("assets/fonts/inter.woff2") format("woff2");
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
         *,
         *::before,
         *::after {
@@ -18,26 +27,37 @@
         }
 
         :root {
-            --bg: #07080d;
-            --surface: #0d0e17;
-            --surface2: #12131e;
-            --surface3: #171825;
-            --border: rgba(255, 255, 255, 0.07);
-            --border-hover: rgba(255, 255, 255, 0.14);
-            --text: #e8eaf0;
-            --text-muted: #6b6e85;
-            --text-dim: #9397b0;
-            --accent: #5b6ef5;
-            --accent-glow: rgba(91, 110, 245, 0.25);
-            --gold: #f0c060;
-            --gold-glow: rgba(240, 192, 96, 0.2);
-            --green: #34c98a;
-            --green-glow: rgba(52, 201, 138, 0.15);
-            --red: #f0516a;
-            --red-glow: rgba(240, 81, 106, 0.15);
-            --amber: #f0a030;
-            --amber-glow: rgba(240, 160, 48, 0.15);
-            --blue: #4fa8f5;
+            --bg: #0D1117;
+            --sidebar: #161B22;
+            --surface: #161B22;
+            --surface-hover: #21262D;
+            --surface2: #21262D;
+            --surface3: #21262D;
+            --border: #30363D;
+            --border-hover: #484F58;
+            --text: #E6EDF3;
+            --text-dim: #8B949E;
+            --text-muted: #8B949E;
+            --text-disabled: #484F58;
+            --accent: #2F81F7;
+            --accent-hover: #1F6FEB;
+            --accent-glow: rgba(47, 129, 247, 0.18);
+            --gold: #D29922;
+            --gold-glow: rgba(210, 153, 34, 0.16);
+            --green: #3FB950;
+            --green-glow: rgba(63, 185, 80, 0.16);
+            --red: #F85149;
+            --red-glow: rgba(248, 81, 73, 0.16);
+            --amber: #D29922;
+            --amber-glow: rgba(210, 153, 34, 0.16);
+            --blue: #58A6FF;
+            --info: #58A6FF;
+            --chart-1: #58A6FF;
+            --chart-2: #3FB950;
+            --chart-3: #D29922;
+            --chart-4: #F85149;
+            --chart-5: #BC8CFF;
+            --chart-6: #39C5CF;
             --radius: 14px;
             --radius-sm: 8px;
         }
@@ -47,11 +67,12 @@
         }
 
         body {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
             overflow-x: hidden;
+            color-scheme: dark;
         }
 
         /* Background grid */
@@ -60,8 +81,8 @@
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(91, 110, 245, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(91, 110, 245, 0.03) 1px, transparent 1px);
+                linear-gradient(rgba(47, 129, 247, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(47, 129, 247, 0.04) 1px, transparent 1px);
             background-size: 40px 40px;
             pointer-events: none;
             z-index: 0;
@@ -76,7 +97,7 @@
             transform: translateX(-50%);
             width: 900px;
             height: 600px;
-            background: radial-gradient(ellipse, rgba(91, 110, 245, 0.08) 0%, transparent 70%);
+            background: radial-gradient(ellipse, rgba(47, 129, 247, 0.1) 0%, transparent 70%);
             pointer-events: none;
             z-index: 0;
         }
@@ -84,7 +105,7 @@
         .wrapper {
             position: relative;
             z-index: 1;
-            max-width: 1100px;
+            max-width: 1400px;
             margin: 0 auto;
             padding: 40px 24px 80px;
         }
@@ -99,10 +120,8 @@
             gap: 16px;
         }
 
-        .header-left {}
-
         .header-eyebrow {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 3px;
@@ -123,11 +142,21 @@
             border-radius: 2px;
         }
 
+        .header-event {
+            font-family: Inter, sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--text);
+            margin: 0 0 8px;
+        }
+
         .header-title {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 30px;
             font-weight: 700;
-            color: #fff;
+            color: var(--text);
             letter-spacing: -0.8px;
             line-height: 1.1;
         }
@@ -149,8 +178,8 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            background: rgba(52, 201, 138, 0.1);
-            border: 1px solid rgba(52, 201, 138, 0.25);
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.25);
             padding: 7px 14px;
             border-radius: 999px;
             font-size: 12px;
@@ -185,8 +214,8 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 32px;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
         @media (max-width: 768px) {
@@ -204,15 +233,16 @@
         .stat-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px 22px;
+            border-radius: var(--radius-sm);
+            padding: 12px 14px 14px;
             position: relative;
             overflow: hidden;
-            transition: border-color 0.3s, transform 0.3s;
+            transition: border-color 0.3s, transform 0.3s, background 0.3s;
             cursor: default;
         }
 
         .stat-card:hover {
+            background: var(--surface-hover);
             border-color: var(--border-hover);
             transform: translateY(-2px);
         }
@@ -232,26 +262,33 @@
         }
 
         .stat-card.accepted::before {
-            background: linear-gradient(90deg, var(--green), #20d9a0);
+            background: linear-gradient(90deg, var(--green), var(--chart-2));
         }
 
         .stat-card.pending::before {
-            background: linear-gradient(90deg, var(--amber), #f0c030);
+            background: linear-gradient(90deg, var(--amber), var(--chart-3));
         }
 
         .stat-card.declined::before {
-            background: linear-gradient(90deg, var(--red), #f07080);
+            background: linear-gradient(90deg, var(--red), var(--chart-4));
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
         }
 
         .stat-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 16px;
-            font-size: 18px;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
         .stat-card.total .stat-icon {
@@ -271,16 +308,15 @@
         }
 
         .stat-value {
-            font-family: 'Geist', sans-serif;
-            font-size: 38px;
+            font-family: Inter, sans-serif;
+            font-size: 24px;
             font-weight: 700;
             line-height: 1;
-            margin-bottom: 6px;
-            letter-spacing: -1px;
+            letter-spacing: -0.6px;
         }
 
         .stat-card.total .stat-value {
-            color: #fff;
+            color: var(--text);
         }
 
         .stat-card.accepted .stat-value {
@@ -296,17 +332,17 @@
         }
 
         .stat-label {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.2px;
             color: var(--text-muted);
         }
 
         .stat-bar {
-            margin-top: 16px;
-            height: 3px;
-            background: rgba(255, 255, 255, 0.05);
+            margin-top: 10px;
+            height: 2px;
+            background: var(--border);
             border-radius: 2px;
             overflow: hidden;
         }
@@ -335,9 +371,9 @@
         }
 
         .stat-percent {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--text-muted);
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         /* ─── SECTION PANELS ─────────────────────────── */
@@ -347,6 +383,12 @@
             border-radius: var(--radius);
             padding: 24px;
             margin-bottom: 20px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .panel:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-hover);
         }
 
         .panel-header {
@@ -368,11 +410,179 @@
         }
 
         .panel-title {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 13px;
             font-weight: 600;
             color: var(--text);
             letter-spacing: 0.3px;
+        }
+
+        .guest-group {
+            margin-bottom: 22px;
+        }
+
+        .guest-group-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .guest-group.is-open .guest-group-head {
+            margin-bottom: 12px;
+        }
+
+        .guest-group-toggle {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex: 1;
+            min-width: 180px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .guest-group-chevron {
+            width: 8px;
+            height: 8px;
+            margin-top: 6px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(-45deg);
+            flex: none;
+        }
+
+        .guest-group.is-open .guest-group-chevron {
+            margin-top: 4px;
+            transform: rotate(45deg);
+        }
+
+        .guest-group-cards {
+            display: none;
+        }
+
+        .guest-group.is-open .guest-group-cards,
+        .guest-group.is-flat .guest-group-cards {
+            display: block;
+        }
+
+        .guest-group.is-flat {
+            margin-bottom: 0;
+        }
+
+        .guest-group-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .guest-group-meta {
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .guest-group-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .card-admin select,
+        .edit-modal select,
+        .edit-modal input {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font: inherit;
+        }
+
+        .edit-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, .55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .edit-modal[hidden] {
+            display: none;
+        }
+
+        .edit-sheet {
+            width: min(520px, 100%);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .edit-sheet h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        #inviteTypeInput[hidden],
+        #editInviteTypeRow[hidden] {
+            display: none !important;
+        }
+
+        .edit-grid label,
+        .edit-sheet .edit-wide {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .edit-grid .edit-wide,
+        .edit-sheet .edit-wide {
+            grid-column: 1 / -1;
+        }
+
+        .edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .guest-group-empty {
+            padding: 14px 4px 6px;
+            color: var(--text-muted);
+            font-size: 13px;
         }
 
         /* ─── INPUTS ──────────────────────────────────── */
@@ -392,7 +602,7 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 14px;
             color: var(--text);
             outline: none;
@@ -414,7 +624,7 @@
 
         .input-row select option,
         .filter-row select option {
-            background: #1a1b2e;
+            background: var(--surface);
         }
 
         /* ─── BUTTONS ────────────────────────────────── */
@@ -422,7 +632,7 @@
             padding: 11px 22px;
             border: none;
             border-radius: var(--radius-sm);
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             align-items: center;
             gap: 7px;
             white-space: nowrap;
@@ -431,24 +641,24 @@
 
         .btn-primary {
             background: var(--accent);
-            color: #fff;
+            color: var(--text);
             box-shadow: 0 4px 16px var(--accent-glow);
         }
 
         .btn-primary:hover {
-            background: #6b7ef8;
+            background: var(--accent-hover);
             box-shadow: 0 6px 20px var(--accent-glow);
             transform: translateY(-1px);
         }
 
         .btn-success {
-            background: rgba(52, 201, 138, 0.12);
+            background: var(--green-glow);
             color: var(--green);
-            border: 1px solid rgba(52, 201, 138, 0.25);
+            border: 1px solid rgba(63, 185, 80, 0.25);
         }
 
         .btn-success:hover {
-            background: rgba(52, 201, 138, 0.2);
+            background: rgba(63, 185, 80, 0.2);
             transform: translateY(-1px);
         }
 
@@ -470,12 +680,119 @@
             min-width: 200px;
             padding: 11px 14px;
             background: var(--surface2);
-            border: 1px dashed rgba(91, 110, 245, 0.3);
+            border: 1px dashed rgba(47, 129, 247, 0.35);
             border-radius: var(--radius-sm);
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 13px;
             color: var(--text-dim);
             cursor: pointer;
+        }
+
+        .vvip-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .vvip-header-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .vvip-header-preview-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .vvip-header-preview {
+            max-width: 220px;
+            max-height: 120px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            object-fit: contain;
+            background: #fff;
+        }
+
+        .vvip-doc-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .vvip-doc-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            min-width: 110px;
+        }
+
+        .vvip-doc-status {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .vvip-doc-status.has-doc {
+            color: var(--green);
+        }
+
+        .bulk-download-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .bulk-download-textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 13px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .bulk-download-textarea:focus {
+            outline: none;
+            border-color: var(--accent, #2f81f7);
+        }
+
+        .bulk-download-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .bulk-download-status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-dim);
+            min-height: 1.2em;
+        }
+
+        .bulk-download-status.error {
+            color: #f0516a;
+        }
+
+        .bulk-download-status.ok {
+            color: var(--green);
         }
 
         .import-hint {
@@ -493,7 +810,7 @@
             font-size: 12px;
             color: var(--text-dim);
             white-space: pre-wrap;
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--surface2);
             border-radius: var(--radius-sm);
             padding: 10px 14px;
             border: 1px solid var(--border);
@@ -511,21 +828,21 @@
             top: 12px;
             z-index: 100;
             /* Deliberately distinct from content cards */
-            background: #1c1f3b;
-            border: 1px solid rgba(91, 110, 245, 0.5);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-top: 3px solid var(--accent);
             border-radius: 10px;
             padding: 14px 18px;
             margin-bottom: 20px;
             box-shadow:
-                0 8px 40px rgba(0, 0, 0, 0.8),
-                0 2px 0 rgba(91, 110, 245, 0.2);
+                0 8px 32px rgba(0, 0, 0, 0.45),
+                0 1px 0 rgba(47, 129, 247, 0.2);
         }
 
         .sticky-filter input,
         .sticky-filter select {
-            background: rgba(0, 0, 0, 0.4) !important;
-            border-color: rgba(91, 110, 245, 0.3) !important;
+            background: var(--bg) !important;
+            border-color: var(--border) !important;
         }
 
         .sticky-filter input::placeholder {
@@ -535,7 +852,7 @@
         .sticky-filter input:focus,
         .sticky-filter select:focus {
             border-color: var(--accent) !important;
-            box-shadow: 0 0 0 3px rgba(91, 110, 245, 0.2) !important;
+            box-shadow: 0 0 0 3px var(--accent-glow) !important;
         }
 
         /* ─── FILTER ROW ─────────────────────────────── */
@@ -592,12 +909,13 @@
             animation: fadeUp 0.3s ease both;
             position: relative;
             overflow: hidden;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
 
         .user-card:hover {
+            background: var(--surface-hover);
             border-color: var(--border-hover);
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
         }
 
         /* Status accent — left vertical bar */
@@ -640,9 +958,18 @@
         /* ── Row 1: Name + right-side badges ── */
         .card-top {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 12px;
+        }
+
+        .card-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            max-width: min(280px, 46%);
+            flex-shrink: 0;
         }
 
         .card-name-row {
@@ -655,10 +982,10 @@
         }
 
         .card-name {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 16px;
             font-weight: 600;
-            color: #fff;
+            color: var(--text);
             letter-spacing: -0.2px;
             line-height: 1.3;
         }
@@ -692,9 +1019,9 @@
         }
 
         .status-pending-badge {
-            background: rgba(240, 160, 48, 0.14);
+            background: rgba(210, 153, 34, 0.12);
             color: var(--amber);
-            border: 1px solid rgba(240, 160, 48, 0.35);
+            border: 1px solid rgba(210, 153, 34, 0.28);
         }
 
         .status-pending-badge::before {
@@ -702,9 +1029,9 @@
         }
 
         .status-accepted-badge {
-            background: rgba(52, 201, 138, 0.14);
+            background: rgba(63, 185, 80, 0.12);
             color: var(--green);
-            border: 1px solid rgba(52, 201, 138, 0.35);
+            border: 1px solid rgba(63, 185, 80, 0.28);
         }
 
         .status-accepted-badge::before {
@@ -712,9 +1039,9 @@
         }
 
         .status-declined-badge {
-            background: rgba(240, 81, 106, 0.14);
+            background: rgba(248, 81, 73, 0.12);
             color: var(--red);
-            border: 1px solid rgba(240, 81, 106, 0.35);
+            border: 1px solid rgba(248, 81, 73, 0.28);
         }
 
         .status-declined-badge::before {
@@ -735,51 +1062,63 @@
         }
 
         .invite-VVIP {
-            background: rgba(240, 192, 96, 0.1);
+            background: var(--gold-glow);
             color: var(--gold);
-            border: 1px solid rgba(240, 192, 96, 0.22);
+            border: 1px solid rgba(210, 153, 34, 0.28);
         }
 
         .invite-VIP {
             background: var(--accent-glow);
-            color: #8fa4ff;
-            border: 1px solid rgba(91, 110, 245, 0.25);
+            color: var(--accent);
+            border: 1px solid rgba(47, 129, 247, 0.25);
+        }
+
+        .invite-VIP-EN {
+            background: rgba(47, 129, 247, 0.12);
+            color: #4c8df6;
+            border: 1px solid rgba(47, 129, 247, 0.3);
+        }
+
+        .invite-General {
+            background: var(--surface2);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
         }
 
         .invite-Media {
-            background: rgba(79, 168, 245, 0.1);
-            color: var(--blue);
-            border: 1px solid rgba(79, 168, 245, 0.22);
+            background: rgba(47, 129, 247, 0.08);
+            color: var(--accent);
+            border: 1px solid rgba(47, 129, 247, 0.22);
         }
 
         .invite-Organizer {
-            background: rgba(52, 201, 138, 0.1);
+            background: var(--green-glow);
             color: var(--green);
-            border: 1px solid rgba(52, 201, 138, 0.22);
+            border: 1px solid rgba(63, 185, 80, 0.22);
         }
 
         .invite-default {
-            background: rgba(255, 255, 255, 0.04);
+            background: var(--surface2);
             color: var(--text-muted);
             border: 1px solid var(--border);
         }
 
         .invite-DeputyGovernor {
-            background: rgba(240, 192, 96, 0.1);
+            background: var(--gold-glow);
             color: var(--gold);
-            border: 1px solid rgba(240, 192, 96, 0.22);
+            border: 1px solid rgba(210, 153, 34, 0.28);
         }
 
         .invite-Guest {
             background: var(--accent-glow);
-            color: #8fa4ff;
-            border: 1px solid rgba(91, 110, 245, 0.25);
+            color: var(--accent);
+            border: 1px solid rgba(47, 129, 247, 0.25);
         }
 
         .invite-Students {
-            background: rgba(52, 201, 138, 0.1);
+            background: var(--green-glow);
             color: var(--green);
-            border: 1px solid rgba(52, 201, 138, 0.22);
+            border: 1px solid rgba(63, 185, 80, 0.22);
         }
 
         /* ── Row 2: Company · Position inline ── */
@@ -812,12 +1151,35 @@
             word-break: break-all;
         }
 
+        .card-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .card-times strong {
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .decline-note {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--red);
+            text-align: right;
+        }
+
         /* ── Row 3: URL bar ── */
         .url-row {
             display: flex;
             align-items: center;
             gap: 8px;
-            background: rgba(0, 0, 0, 0.18);
+            background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 7px;
             padding: 7px 11px;
@@ -837,8 +1199,8 @@
         .url-text {
             flex: 1;
             font-size: 11px;
-            font-family: 'Geist Mono', monospace;
-            color: #7a9ef5;
+            font-family: Inter, sans-serif;
+            color: var(--accent);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -849,21 +1211,21 @@
             font-size: 10px;
             font-weight: 600;
             background: var(--accent-glow);
-            color: #8fa4ff;
-            border: 1px solid rgba(91, 110, 245, 0.25);
+            color: var(--accent);
+            border: 1px solid rgba(47, 129, 247, 0.25);
             border-radius: 5px;
             cursor: pointer;
             transition: all 0.2s;
             flex-shrink: 0;
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             letter-spacing: 0.3px;
         }
 
         .copy-btn:hover {
-            background: rgba(91, 110, 245, 0.2);
+            background: rgba(47, 129, 247, 0.18);
         }
 
-        /* ── Check-in row ── */
+        /* ── Check-in / activity row ── */
         .checkin-row {
             padding-top: 12px;
             border-top: 1px solid var(--border);
@@ -884,6 +1246,66 @@
             line-height: 1.8;
         }
 
+        .activity-row {
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 10px;
+        }
+
+        .activity-entries {
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.7;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+        }
+
+        .activity-action {
+            font-weight: 600;
+            color: var(--text);
+            flex-shrink: 0;
+        }
+
+        .activity-detail {
+            color: var(--text-dim);
+        }
+
+        .activity-time {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .copy-btn.sms-btn {
+            background: rgba(52, 201, 138, 0.12);
+            color: #2f9e6f;
+            border-color: rgba(52, 201, 138, 0.28);
+        }
+
+        .copy-btn.sms-btn:hover:not(:disabled) {
+            background: rgba(52, 201, 138, 0.2);
+        }
+
+        .copy-btn.sms-sent {
+            opacity: 0.75;
+        }
+
+        .copy-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .card-meta-phone {
+            color: var(--text-dim);
+        }
+
         /* ── QR side panel ── */
         /* ── QR Side — desktop: vertical column fixed width ── */
         .qr-side {
@@ -896,13 +1318,13 @@
             width: 148px;
             padding: 18px 16px;
             border-left: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.12);
+            background: var(--bg);
         }
 
         .qr-frame {
             width: 100px;
             height: 100px;
-            background: #fff;
+            background: #E6EDF3;
             border-radius: 9px;
             padding: 7px;
             flex-shrink: 0;
@@ -919,10 +1341,17 @@
             display: block;
         }
 
+        .qr-frame img.qr-lazy:not([src]) {
+            width: 100%;
+            height: 100%;
+            background: #D0D7DE;
+            border-radius: 4px;
+        }
+
         .qr-empty {
             width: 100%;
             height: 100%;
-            background: #f0f0f0;
+            background: #E6EDF3;
             border-radius: 4px;
             display: flex;
             align-items: center;
@@ -941,11 +1370,11 @@
         .btn-download {
             width: 100%;
             padding: 7px 10px;
-            background: rgba(52, 201, 138, 0.08);
+            background: var(--green-glow);
             color: var(--green);
-            border: 1px solid rgba(52, 201, 138, 0.2);
+            border: 1px solid rgba(63, 185, 80, 0.22);
             border-radius: 6px;
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 10px;
             font-weight: 600;
             letter-spacing: 0.3px;
@@ -955,8 +1384,12 @@
             box-sizing: border-box;
         }
 
+        .btn-download+.btn-download {
+            margin-top: 6px;
+        }
+
         .btn-download:hover {
-            background: rgba(52, 201, 138, 0.15);
+            background: rgba(63, 185, 80, 0.16);
         }
 
         /* ── Additional guests (below full-width) ── */
@@ -1004,7 +1437,7 @@
         }
 
         .empty-state-title {
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             font-size: 17px;
             font-weight: 600;
             color: var(--text-dim);
@@ -1047,12 +1480,12 @@
         }
 
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--border-hover);
             border-radius: 3px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--text-dim);
         }
 
         @media (max-width: 640px) {
@@ -1117,7 +1550,7 @@
             cursor: pointer;
             transition: all 0.2s;
             text-align: left;
-            font-family: 'Geist', sans-serif;
+            font-family: Inter, sans-serif;
             color: var(--text-muted);
         }
 
@@ -1128,7 +1561,7 @@
 
         .add-tab.active {
             background: var(--accent-glow);
-            border-color: rgba(91, 110, 245, 0.4);
+            border-color: rgba(47, 129, 247, 0.4);
             color: var(--text);
         }
 
@@ -1158,7 +1591,7 @@
         }
 
         .add-tab.active .add-tab-label {
-            color: #fff;
+            color: var(--text);
         }
 
         .add-tab.active .add-tab-desc {
@@ -1179,8 +1612,8 @@
             display: none;
             margin-bottom: 16px;
             padding: 12px 16px;
-            background: rgba(91, 110, 245, 0.12);
-            border: 1px solid rgba(91, 110, 245, 0.35);
+            background: var(--accent-glow);
+            border: 1px solid rgba(47, 129, 247, 0.28);
             border-radius: var(--radius-sm);
             animation: fadeUp 0.25s ease;
         }
@@ -1209,33 +1642,55 @@
         }
 
         .invite-queue-stat.processing {
-            color: #f5c842;
+            color: var(--amber);
         }
 
         .invite-queue-stat.queued {
-            color: #8eb4ff;
+            color: var(--accent);
         }
 
         .invite-queue-stat.completed {
-            color: #34c98a;
+            color: var(--green);
         }
 
         .invite-queue-stat.failed {
-            color: #ff6b6b;
+            color: var(--red);
         }
 
         .copy-btn.mail-failed {
-            border-color: rgba(255, 107, 107, 0.45);
-            color: #ff8a8a;
+            border-color: rgba(248, 81, 73, 0.4);
+            color: var(--red);
         }
 
         .copy-btn.mail-reminder {
-            border-color: rgba(217, 161, 91, 0.45);
-            color: #e8bc7a;
+            border-color: rgba(210, 153, 34, 0.4);
+            color: var(--amber);
         }
 
         .copy-btn.mail-reminder:hover:not(:disabled) {
-            background: rgba(217, 161, 91, 0.12);
+            background: rgba(210, 153, 34, 0.12);
+        }
+
+        .copy-btn.mail-final-reminder {
+            border-color: rgba(210, 153, 34, 0.5);
+            color: var(--amber);
+        }
+
+        .copy-btn.mail-final-reminder:hover:not(:disabled) {
+            background: rgba(210, 153, 34, 0.12);
+        }
+
+        .seat-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(203, 168, 134, 0.16);
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            vertical-align: middle;
         }
     </style>
 </head>
@@ -1248,10 +1703,16 @@
         <div class="header">
             <div class="header-left">
                 <div class="header-eyebrow">Invitation Management System</div>
+                <div class="header-event" id="headerEventName">azm Academy First Graduation Ceremony</div>
                 <h1 class="header-title">azm <span>Invite</span> Dashboard</h1>
             </div>
             <div class="header-right">
                 <span id="lastUpdated" style="font-size:11px;color:var(--text-muted);"></span>
+                <button class="btn btn-primary" id="goLiveBtn" type="button" onclick="goLive()" style="padding:7px 14px;font-size:12px;">Go live</button>
+                <a class="btn btn-ghost" id="checkinsLink" href="checkins.html" style="padding:7px 14px;font-size:12px;text-decoration:none;">Check-ins</a>
+                <a class="btn btn-ghost" href="report.html" style="padding:7px 14px;font-size:12px;text-decoration:none;">Client report</a>
+                <a class="btn btn-ghost" href="seats.html" style="padding:7px 14px;font-size:12px;text-decoration:none;">Seat map</a>
+                <a class="btn btn-ghost" href="scanner.html" style="padding:7px 14px;font-size:12px;text-decoration:none;">Scan E-Badge</a>
                 <button class="btn btn-ghost" onclick="manualRefresh()" style="padding:7px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px;">
                     <span id="refreshIcon" style="font-size:14px;display:inline-block;">↻</span> Refresh
                 </button>
@@ -1267,8 +1728,10 @@
         <!-- STATS GRID -->
         <div class="stats-grid">
             <div class="stat-card total">
-                <div class="stat-icon">👥</div>
-                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-top">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
                 <div class="stat-label">Registration </div>
                 <div class="stat-bar">
                     <div class="stat-bar-fill" style="width:100%"></div>
@@ -1276,8 +1739,10 @@
                 <div class="stat-percent" id="statTotalSub">All registered guests</div>
             </div>
             <div class="stat-card accepted">
-                <div class="stat-icon">✅</div>
-                <div class="stat-value" id="statAccepted">0</div>
+                <div class="stat-top">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="statAccepted">0</div>
+                </div>
                 <div class="stat-label">Accepted</div>
                 <div class="stat-bar">
                     <div class="stat-bar-fill" id="statAcceptedBar" style="width:0%"></div>
@@ -1285,8 +1750,10 @@
                 <div class="stat-percent" id="statAcceptedPct">0% of total</div>
             </div>
             <div class="stat-card pending">
-                <div class="stat-icon">⏳</div>
-                <div class="stat-value" id="statPending">0</div>
+                <div class="stat-top">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="statPending">0</div>
+                </div>
                 <div class="stat-label">Pending</div>
                 <div class="stat-bar">
                     <div class="stat-bar-fill" id="statPendingBar" style="width:0%"></div>
@@ -1294,14 +1761,53 @@
                 <div class="stat-percent" id="statPendingPct">0% of total</div>
             </div>
             <div class="stat-card declined">
-                <div class="stat-icon">❌</div>
-                <div class="stat-value" id="statDeclined">0</div>
+                <div class="stat-top">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-value" id="statDeclined">0</div>
+                </div>
                 <div class="stat-label">Declined</div>
                 <div class="stat-bar">
                     <div class="stat-bar-fill" id="statDeclinedBar" style="width:0%"></div>
                 </div>
                 <div class="stat-percent" id="statDeclinedPct">0% of total</div>
             </div>
+        </div>
+
+        <!-- BULK PDF / QR DOWNLOAD -->
+        <div class="panel" id="bulkDownloadPanel">
+            <div class="panel-header">
+                <div class="panel-icon">📦</div>
+                <span class="panel-title">Bulk Download</span>
+            </div>
+            <div class="bulk-download-hint">
+                Paste guest email IDs (one per line, or separated by commas). Download invite PDFs, E-Badge images, or E-Badge PDFs as a ZIP.
+                Leave the box empty for an E-Badge image or E-Badge PDF download to include every guest, except guests in a group whose name contains “Test”.
+            </div>
+            <textarea id="bulkDownloadEmails" class="bulk-download-textarea" rows="6" placeholder="guest1@example.com&#10;guest2@example.com&#10;guest3@example.com"></textarea>
+            <div class="bulk-download-actions">
+                <button type="button" class="btn btn-primary" id="btnBulkPdfZip" onclick="downloadBulkPdfZip()">⬇ Download PDFs (ZIP)</button>
+                <button type="button" class="btn btn-success" id="btnBulkQrZip" onclick="downloadBulkQrZip()">⬇ Download E-Badges (ZIP)</button>
+                <button type="button" class="btn btn-success" id="btnBulkQrPdfZip" onclick="downloadBulkQrPdfZip()">⬇ Download E-Badge PDFs (ZIP)</button>
+            </div>
+            <div id="bulkDownloadStatus" class="bulk-download-status"></div>
+        </div>
+
+        <!-- GROUPS -->
+        <div class="panel" id="groupPanel">
+            <div class="panel-header">
+                <div class="panel-icon">👥</div>
+                <span class="panel-title">Guest groups</span>
+            </div>
+            <div class="bulk-download-hint">
+                Create a group for one member and one date. Every guest is added to a group.
+            </div>
+            <div class="input-row">
+                <input type="text" id="groupNameInput" placeholder="Group name" />
+                <input type="text" id="groupMemberInput" placeholder="Member / host" />
+                <input type="date" id="groupDateInput" />
+                <button class="btn btn-primary" type="button" onclick="createGroup()">＋ Create group</button>
+            </div>
+            <div id="groupStatus" class="import-status"></div>
         </div>
 
         <!-- ADD VIP UNIFIED PANEL -->
@@ -1329,17 +1835,23 @@
                 </button>
             </div>
 
+            <div class="input-row" style="margin-bottom:12px">
+                <select id="guestGroupSelect">
+                    <option value="">Select group</option>
+                </select>
+            </div>
+
             <!-- Manual form -->
             <div id="paneManual" class="add-pane">
                 <div class="input-row">
                     <input type="text" id="fullNameInput" placeholder="Full Name" />
                     <input type="text" id="companyInput" placeholder="Company" />
                     <input type="email" id="emailInput" placeholder="Email ID" />
+                    <input type="tel" id="phoneInput" placeholder="Phone Number" />
                     <input type="text" id="positionInput" placeholder="Position" />
-                    <select id="userTypeSelect">
-                        <option value="Deputy Governor">Deputy Governor</option>
-                        <option value="Guest">Guest</option>
-                        <option value="Students">Students</option>
+                    <select id="inviteTypeInput" hidden>
+                        <option value="General">Guest</option>
+                        <option value="Awardee">Awardee</option>
                     </select>
                     <button class="btn btn-primary" onclick="addUser()">
                         <span>＋</span> Add User
@@ -1356,8 +1868,9 @@
                 </div>
                 <div class="import-hint">
                     Supported: <strong>CSV / Excel</strong>. Required columns: <strong>FullName</strong>,
-                    <strong>EmailId</strong>. Optional: <strong>UserType</strong> (Deputy Governor, Guest, Students),
-                    <strong>Company</strong>, <strong>Position</strong>.
+                    <strong>EmailId</strong>. Optional: <strong>Company</strong>, <strong>Position</strong>,
+                    <strong>PhoneNumber</strong>, <strong>Status</strong> (Accept, Decline, or Pending).
+                    A blank status is Pending. Every guest is General.
                 </div>
                 <div id="importStatus" class="import-status"></div>
             </div>
@@ -1366,12 +1879,20 @@
         <!-- FILTER + SEARCH -->
         <div class="sticky-filter" id="filterPanel">
             <div class="filter-row">
-                <input type="text" id="searchInput" placeholder="Search by name…" oninput="applyFilters()" />
-                <select id="statusFilter" onchange="applyFilters()">
+                <input type="text" id="searchInput" placeholder="Search by name, email, phone…" oninput="applyFilters()" />
+                <select id="groupFilter" onchange="applyFilters()">
+                    <option value="">All groups</option>
+                </select>
+                <select id="statusFilter" onchange="onStatusFilterChange()">
                     <option value="">All Statuses</option>
                     <option value="pending">Pending</option>
                     <option value="accepted">Accepted</option>
                     <option value="declined">Declined</option>
+                </select>
+                <select id="sortOrder" onchange="onSortOrderChange()">
+                    <option value="default">Sort: Newest added</option>
+                    <option value="latest-accepted">Sort: Latest accepted</option>
+                    <option value="latest-declined">Sort: Latest declined</option>
                 </select>
                 <button class="btn btn-success" onclick="exportCSV()">⬇ Export Excel</button>
             </div>
@@ -1387,16 +1908,72 @@
 
     </div>
 
+    <div class="edit-modal" id="editUserModal" hidden>
+        <form class="edit-sheet" id="editUserForm">
+            <h3>Edit guest</h3>
+            <p class="hint" id="editUserHint" style="color:var(--text-muted);font-size:13px;">Changes are saved on this guest and written into activity notes. The E-Badge id stays the same.</p>
+            <div class="edit-grid">
+                <label class="edit-wide">Full name<input id="editFullName" type="text" required /></label>
+                <label>Email<input id="editEmail" type="email" required /></label>
+                <label>Phone<input id="editPhone" type="tel" /></label>
+                <label>Company<input id="editCompany" type="text" /></label>
+                <label>Position<input id="editPosition" type="text" /></label>
+                <label id="editInviteTypeRow" hidden>Invite type
+                    <select id="editInviteType">
+                        <option value="General">Guest</option>
+                        <option value="Awardee">Awardee</option>
+                    </select>
+                </label>
+                <label class="edit-wide">Group
+                    <select id="editGroup" required></select>
+                </label>
+                <p class="hint edit-wide" style="color:var(--text-muted);font-size:12px;margin:0;">Choose a different group to move this guest. The E-Badge id stays the same.</p>
+            </div>
+            <div class="edit-actions">
+                <button class="btn btn-ghost" type="button" id="editUserCancel">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save guest</button>
+            </div>
+        </form>
+    </div>
     <script>
         const baseURL = "https://udcwebapi2025-avdxdce9gngffkgx.uaenorth-01.azurewebsites.net";
-        const inviteEmailEndpoint = `${baseURL}/api/Users/send-invitation-email`;
-        const inviteQueueStatusEndpoint = `${baseURL}/api/Users/invitation-email-queue-status`;
-        const inviteJobStatusEndpoint = `${baseURL}/api/Users/invitation-email-status`;
+        function isExcellenceAwards(params) {
+            const host = (location.hostname || "").toLowerCase();
+            if (host === "excellenceawards2026.com" || host === "www.excellenceawards2026.com") return true;
+            const eventName = (params.get("eventname") || "").trim().toLowerCase();
+            return eventName === "excellenceawards" || params.has("cmc");
+        }
+        const eventApi = "AZM";
+        const publicSiteUrl = "https://azm-edu-invitation.com/azm";
+        if (eventApi === "CapitalMarketConversation") {
+            const headerEventName = document.getElementById("headerEventName");
+            if (headerEventName) headerEventName.textContent = "Excellence Award 2026";
+            const inviteTypeInput = document.getElementById("inviteTypeInput");
+            if (inviteTypeInput) inviteTypeInput.hidden = false;
+            const editInviteTypeRow = document.getElementById("editInviteTypeRow");
+            if (editInviteTypeRow) editInviteTypeRow.hidden = false;
+            const bulkHint = document.querySelector("#bulkDownloadPanel .bulk-download-hint");
+            if (bulkHint) bulkHint.textContent = "Leave the box empty to download every guest, except guests in a group whose name contains “Test”. The ZIP puts each guest’s PDF or E-Badge in a folder named for their group. Paste emails to download only those guests.";
+            const importHint = document.querySelector(".import-hint");
+            if (importHint) {
+                importHint.innerHTML = "Supported: <strong>CSV / Excel</strong>. Required columns: <strong>FullName</strong>, <strong>EmailId</strong>. Optional: <strong>Company</strong>, <strong>Position</strong>, <strong>PhoneNumber</strong>, <strong>UserType</strong> (Guest or Awardee), <strong>Status</strong> (Accept, Decline, or Pending). A blank status is Pending. A blank type is Guest.";
+            }
+        }
+        const inviteEmailEndpoint = `${baseURL}/api/${eventApi}/send-invitation-email`;
+        const inviteSmsEndpoint = `${baseURL}/api/${eventApi}/send-invitation-sms`;
+        const inviteQueueStatusEndpoint = `${baseURL}/api/${eventApi}/invitation-email-queue-status`;
+        const inviteJobStatusEndpoint = `${baseURL}/api/${eventApi}/invitation-email-status`;
         const INVITE_QUEUE_POLL_MS = 30000;
         const REMINDER_EMAIL_SUBJECT = 'A kind reminder to register for the azm Graduation Ceremony 2026.';
+        const FINAL_REMINDER_EMAIL_SUBJECT = 'Action Required: Please Confirm Your Attendance | azm Academy';
+        const GUEST_FINAL_REMINDER_EMAIL_SUBJECT = 'Action Required: Please Confirm Your Attendance | azm Academy';
 
         let users = [];
         let filteredUsers = [];
+        let guestGroups = [];
+        let lastGroupsHash = '';
+        const openGroupIds = new Set();
+        let lastGroupFilterOpened = '';
         const inviteJobMap = {};
         const inviteEnqueueQueue = [];
         let inviteEnqueueProcessing = false;
@@ -1425,20 +2002,19 @@
             return (value || '').toString().trim().toLowerCase().replace(/\s+/g, '');
         }
 
-        function resolveUserTier(userType) {
+        function resolveUserType(userType) {
+            if (eventApi !== "CapitalMarketConversation") return "General";
             const key = normalizeUserTypeKey(userType);
-            if (key === 'tier1' || key === 'deputygovernor' || key === 'deputygoverner') return 'tier1';
-            if (key === 'tier2' || key === 'guest') return 'tier2';
-            if (key === 'tier3' || key === 'students' || key === 'student') return 'tier3';
-            return 'tier1';
+            if (key === "awardee" || key === "awardees") return "Awardee";
+            return "General";
+        }
+
+        function resolveUserTier(userType) {
+            return resolveUserType(userType);
         }
 
         function getUserTypeLabel(userType) {
-            const tier = resolveUserTier(userType);
-            if (tier === 'tier1') return 'Deputy Governor';
-            if (tier === 'tier2') return 'Guest';
-            if (tier === 'tier3') return 'Students';
-            return 'Guest';
+            return resolveUserType(userType) === "Awardee" ? "Awardee" : "Guest";
         }
 
         function parseCSV(text) {
@@ -1484,23 +2060,34 @@
             const idx = {
                 fullName: header.findIndex(h => ['fullname', 'name', 'username', 'vipname'].includes(h)),
                 emailId: header.findIndex(h => ['emailid', 'email', 'mail'].includes(h)),
+                phoneNumber: header.findIndex(h => ['phonenumber', 'phone', 'mobile', 'mobilenumber', 'cellphone', 'contact'].includes(h)),
                 position: header.findIndex(h => ['position', 'userposition', 'designation', 'title'].includes(h)),
                 company: header.findIndex(h => ['company', 'companyname', 'organization', 'org'].includes(h)),
                 userType: header.findIndex(h => ['usertype', 'invitetype', 'type'].includes(h)),
+                status: header.findIndex(h => ['status', 'rsvp', 'rsvpstatus'].includes(h)),
             };
             return rows.slice(1).map(r => ({
                 fullName: (idx.fullName >= 0 ? r[idx.fullName] : r[0]) || '',
                 emailId: idx.emailId >= 0 ? r[idx.emailId] : '',
+                phoneNumber: idx.phoneNumber >= 0 ? r[idx.phoneNumber] : '',
                 position: idx.position >= 0 ? r[idx.position] : '',
                 company: idx.company >= 0 ? r[idx.company] : '',
                 userType: idx.userType >= 0 ? r[idx.userType] : '',
+                status: idx.status >= 0 ? r[idx.status] : '',
             }));
         }
 
         function downloadImportTemplate() {
-            const template = `FullName,EmailId,UserType,Company,Position
-John Doe,john.doe@example.com,Guest,ARAMCO,Manager
-Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
+            const template = eventApi === "CapitalMarketConversation"
+                ? `FullName,EmailId,PhoneNumber,Company,Position,UserType,Status
+John Doe,john.doe@example.com,+966501234567,ARAMCO,Manager,Guest,Pending
+Maryam Ali,maryam.ali@example.com,0599449820,Saudi Aramco,Director,Awardee,Accepted
+Sara Khan,sara.khan@example.com,,Partner Co,Advisor,Guest,Declined
+`
+                : `FullName,EmailId,PhoneNumber,Company,Position,Status
+John Doe,john.doe@example.com,+966501234567,azm Academy,Manager,Pending
+Maryam Ali,maryam.ali@example.com,0599449820,Partner Co,Director,Accepted
+Sara Khan,sara.khan@example.com,,Partner Co,Advisor,Declined
 `;
             const blob = new Blob([template], {
                 type: 'text/csv;charset=utf-8'
@@ -1508,7 +2095,9 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'azm_user_import_template.csv';
+            a.download = eventApi === 'CapitalMarketConversation'
+                ? 'Saudi Aramco Excellence Awards 2025-2026 - Guest Import.csv'
+                : 'azm_guest_import_template.csv';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1538,17 +2127,27 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             return value === 'Queued' || value === 'Processing';
         }
 
+        function getInviteJobKey(emailId, uniqueId) {
+            const id = (uniqueId || '').toString().trim().toLowerCase();
+            if (id) return 'uid:' + id;
+            const email = (emailId || '').toString().trim().toLowerCase();
+            return email ? 'email:' + email : '';
+        }
+
         function getInviteJobByUser(user) {
-            const emailKey = (user && user.emailId ? user.emailId : '').toString().trim().toLowerCase();
-            if (!emailKey) return null;
-            return inviteJobMap[emailKey] || null;
+            if (!user) return null;
+            const uidKey = getInviteJobKey('', user.uniqueId);
+            if (uidKey && inviteJobMap[uidKey]) return inviteJobMap[uidKey];
+            return null;
         }
 
         function setInviteJob(emailId, jobData) {
-            const key = (emailId || '').toString().trim().toLowerCase();
+            const uniqueId = (jobData && jobData.uniqueId) || '';
+            const key = getInviteJobKey(emailId, uniqueId);
             if (!key) return;
             inviteJobMap[key] = Object.assign({}, inviteJobMap[key] || {}, jobData || {}, {
-                emailId: key
+                emailId: (emailId || '').toString().trim().toLowerCase(),
+                uniqueId: (uniqueId || '').toString().trim()
             });
         }
 
@@ -1559,11 +2158,11 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
         function getSendMailButtonState(user) {
             const job = getInviteJobByUser(user);
 
-            if (job && job.isReminder) {
+            if (job && job.isReminder && !job.isFinalReminder) {
                 return getReminderJobButtonState(job, user);
             }
 
-            if (job) {
+            if (job && !job.isFinalReminder) {
                 const status = normalizeJobStatus(job.status);
 
                 // Stale invite job state should not block reminder for invited pending guests
@@ -1600,10 +2199,15 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     };
                 }
                 if (status === 'Completed' || (status === 'Skipped' && job.inviteSend)) {
-                    if (canSendReminder(user)) {
-                        return buildSendReminderButtonState(user);
+                    const jobUid = (job.uniqueId || '').toString().trim().toLowerCase();
+                    const userUid = (user.uniqueId || '').toString().trim().toLowerCase();
+                    const jobBelongsToUser = !jobUid || !userUid || jobUid === userUid;
+                    if (jobBelongsToUser && isInviteMailAlreadySent(user)) {
+                        if (canSendReminder(user)) {
+                            return buildSendReminderButtonState(user);
+                        }
+                        return buildAlreadySentButtonState(user);
                     }
-                    return buildAlreadySentButtonState(user);
                 }
             }
 
@@ -1711,13 +2315,82 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             return !!(user.emailId || '').toString().trim();
         }
 
-        function buildInviteEmailPayload(user, isReminder) {
+        function isStudentUser(user) {
+            return false;
+        }
+
+        function isGuestUser(user) {
+            if (!user) return false;
+            const type = resolveUserType(user.inviteType || user.userType || '');
+            return type === 'VIP' || type === 'VIP-EN' || type === 'General' || type === 'Media' || type === 'Awardee';
+        }
+
+        function canSendFinalReminder(user) {
+            if (!user) return false;
+            if (!isGuestUser(user)) return false;
+            if (normalizeStatus(user.status || 'pending') !== 'pending') return false;
+            return !!(user.emailId || '').toString().trim();
+        }
+
+        function getFinalReminderSubject(user) {
+            return isGuestUser(user) ?
+                GUEST_FINAL_REMINDER_EMAIL_SUBJECT :
+                FINAL_REMINDER_EMAIL_SUBJECT;
+        }
+
+        function getFinalReminderButtonState(user) {
+            if (!canSendFinalReminder(user)) return null;
+
+            const job = getInviteJobByUser(user);
+            if (job && job.isFinalReminder) {
+                const status = normalizeJobStatus(job.status);
+                if (status === 'Queued') {
+                    const position = job.queuePosition ? ` (#${job.queuePosition})` : '';
+                    return {
+                        label: `Final Reminder queued${position}`,
+                        disabled: true,
+                        failed: false,
+                        title: job.message || 'Final reminder waiting in email queue'
+                    };
+                }
+                if (status === 'Processing') {
+                    return {
+                        label: 'Sending Final Reminder...',
+                        disabled: true,
+                        failed: false,
+                        title: job.message || 'Sending final reminder email'
+                    };
+                }
+                if (status === 'Failed' || status === 'Skipped') {
+                    return {
+                        label: 'Retry Final Reminder',
+                        disabled: false,
+                        failed: true,
+                        title: job.error || job.message || 'Final reminder failed — click to retry'
+                    };
+                }
+            }
+
+            const audience = resolveUserType(user.inviteType || user.userType) + ' guests';
+            return {
+                label: 'Final Reminder',
+                disabled: false,
+                failed: false,
+                title: `Queue final reminder email.\nSubject: ${getFinalReminderSubject(user)}\n${audience} with Pending RSVP only.`
+            };
+        }
+
+        function buildInviteEmailPayload(user, options) {
+            const opts = options || {};
+            const isFinalReminder = !!opts.isFinalReminder;
+            const isReminder = !!opts.isReminder && !isFinalReminder;
             return {
                 fullName: user.userName || '',
                 emailId: user.emailId || '',
                 userType: user.inviteType || '',
                 uniqueId: user.uniqueId || '',
-                isReminder: !!isReminder
+                isReminder: isReminder,
+                isFinalReminder: isFinalReminder
             };
         }
 
@@ -1731,6 +2404,16 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             return null;
         }
 
+        function findFinalReminderButton(userKey) {
+            const key = (userKey || '').toString().trim().toLowerCase();
+            if (!key) return null;
+            const buttons = document.querySelectorAll('button[data-final-reminder-key]');
+            for (const btn of buttons) {
+                if ((btn.getAttribute('data-final-reminder-key') || '').toLowerCase() === key) return btn;
+            }
+            return null;
+        }
+
         function applySendMailButtonState(btn, state) {
             if (!btn || !state) return;
             btn.textContent = state.label;
@@ -1738,14 +2421,33 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             btn.disabled = !!state.disabled;
             btn.classList.toggle('mail-failed', !!state.failed);
             btn.classList.toggle('mail-reminder', !!state.isReminder);
+            btn.classList.remove('mail-final-reminder');
+            if (!btn.classList.contains('copy-btn')) btn.classList.add('copy-btn');
+        }
+
+        function applyFinalReminderButtonState(btn, state) {
+            if (!btn || !state) return;
+            btn.textContent = state.label;
+            btn.title = state.title || '';
+            btn.disabled = !!state.disabled;
+            btn.classList.toggle('mail-failed', !!state.failed);
+            btn.classList.add('mail-final-reminder');
             if (!btn.classList.contains('copy-btn')) btn.classList.add('copy-btn');
         }
 
         function updateSendMailButtonForUser(user) {
             if (!user) return;
-            const btn = findSendMailButton(getUserMailStatusKey(user));
-            if (!btn) return;
-            applySendMailButtonState(btn, getSendMailButtonState(user));
+            const key = getUserMailStatusKey(user);
+            const btn = findSendMailButton(key);
+            if (btn) applySendMailButtonState(btn, getSendMailButtonState(user));
+
+            const finalBtn = findFinalReminderButton(key);
+            const finalState = getFinalReminderButtonState(user);
+            if (finalBtn && finalState) {
+                applyFinalReminderButtonState(finalBtn, finalState);
+            } else if (finalBtn && !finalState) {
+                finalBtn.remove();
+            }
         }
 
         function updateInviteQueueBanner(data) {
@@ -1783,14 +2485,18 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
 
             jobs.forEach(job => {
                 const emailId = (pickApi(job, 'emailId', 'EmailId') || '').toString().trim().toLowerCase();
-                if (!emailId) return;
+                const uniqueId = (pickApi(job, 'uniqueId', 'UniqueId') || '').toString().trim();
+                if (!emailId && !uniqueId) return;
 
                 const status = normalizeJobStatus(pickApi(job, 'status', 'Status'));
-                const previous = inviteJobMap[emailId];
+                const previous = inviteJobMap[getInviteJobKey(emailId, uniqueId)];
                 const inviteSend = !!pickApi(job, 'inviteSend', 'InviteSend');
                 const queuePosition = Number(pickApi(job, 'queuePosition', 'QueuePosition') || 0);
                 const apiIsReminder = pickApi(job, 'isReminder', 'IsReminder');
-                const isReminder = apiIsReminder === true || apiIsReminder === 'true' ||
+                const apiIsFinalReminder = pickApi(job, 'isFinalReminder', 'IsFinalReminder');
+                const isFinalReminder = apiIsFinalReminder === true || apiIsFinalReminder === 'true' ||
+                    !!(previous && previous.isFinalReminder);
+                const isReminder = isFinalReminder || apiIsReminder === true || apiIsReminder === 'true' ||
                     !!(previous && previous.isReminder);
 
                 setInviteJob(emailId, {
@@ -1800,20 +2506,24 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     message: pickApi(job, 'message', 'Message') || '',
                     error: pickApi(job, 'error', 'Error') || '',
                     inviteSend: inviteSend,
+                    uniqueId: uniqueId,
                     fullName: pickApi(job, 'fullName', 'FullName') || '',
-                    isReminder: isReminder
+                    isReminder: isReminder,
+                    isFinalReminder: isFinalReminder
                 });
 
-                const user = users.find(u => (u.emailId || '').toString().trim().toLowerCase() === emailId);
+                const user = uniqueId ?
+                    users.find(u => (u.uniqueId || '').toString().trim().toLowerCase() === uniqueId.toLowerCase()) :
+                    null;
                 if (user && status === 'Completed') {
-                    if (isReminder) {
+                    if (isReminder || isFinalReminder) {
                         markReminderSent(user);
                         user.reminderCount = Number(user.reminderCount || 0) + 1;
                     } else if (!user.inviteSend) {
                         user.inviteSend = true;
                         markInviteMailSent(user);
                     }
-                } else if (user && status === 'Skipped' && inviteSend && !isReminder) {
+                } else if (user && status === 'Skipped' && inviteSend && !isReminder && !isFinalReminder) {
                     if (!user.inviteSend) {
                         user.inviteSend = true;
                         markInviteMailSent(user);
@@ -1946,8 +2656,38 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
 
         function getUserMailStatusKey(user) {
             if (!user) return '';
-            const key = (user.uniqueId || user.emailId || user.userName || '').toString().trim().toLowerCase();
-            return key;
+            return (user.uniqueId || '').toString().trim().toLowerCase() ||
+                (user.emailId || '').toString().trim().toLowerCase() ||
+                (user.userName || '').toString().trim().toLowerCase();
+        }
+
+        function clearStaleInviteMailCache(currentUsers) {
+            const validKeys = new Set((currentUsers || [])
+                .map(u => getUserMailStatusKey(u))
+                .filter(Boolean));
+
+            [getInviteMailStatusMap, getReminderStatusMap].forEach((reader, index) => {
+                const map = reader();
+                let changed = false;
+                Object.keys(map).forEach(key => {
+                    if (!validKeys.has(key)) {
+                        delete map[key];
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    if (index === 0) saveInviteMailStatusMap(map);
+                    else saveReminderStatusMap(map);
+                }
+            });
+
+            Object.keys(inviteJobMap).forEach(key => {
+                const job = inviteJobMap[key];
+                const jobUid = (job && job.uniqueId ? job.uniqueId : '').toString().trim().toLowerCase();
+                if (jobUid && !validKeys.has(jobUid)) {
+                    delete inviteJobMap[key];
+                }
+            });
         }
 
         function isInviteMailAlreadySent(user) {
@@ -2012,7 +2752,8 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
 
         async function queueInviteEmailForUser(user, options) {
             const opts = options || {};
-            const isReminder = !!opts.isReminder;
+            const isFinalReminder = !!opts.isFinalReminder;
+            const isReminder = !!opts.isReminder && !isFinalReminder;
             const btn = opts.button || null;
 
             if (!user) throw new Error('User not found.');
@@ -2023,7 +2764,11 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                 return existingJob;
             }
 
-            if (isReminder) {
+            if (isFinalReminder) {
+                if (!canSendFinalReminder(user)) {
+                    throw new Error('Final reminder is only for VIP, VIP-EN, General or Media guests with Pending status.');
+                }
+            } else if (isReminder) {
                 if (!canSendReminder(user)) {
                     throw new Error('This guest is not eligible for a reminder.');
                 }
@@ -2034,11 +2779,18 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             const originalText = btn ? btn.textContent : '';
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = isReminder ? 'Queuing reminder...' : 'Queuing...';
+                btn.textContent = isFinalReminder ?
+                    'Queuing Final Reminder...' :
+                    isReminder ?
+                    'Queuing reminder...' :
+                    'Queuing...';
             }
 
             try {
-                const result = await enqueueInvitationRequest(buildInviteEmailPayload(user, isReminder));
+                const result = await enqueueInvitationRequest(buildInviteEmailPayload(user, {
+                    isReminder: isReminder,
+                    isFinalReminder: isFinalReminder
+                }));
 
                 setInviteJob(user.emailId, {
                     jobId: result.jobId,
@@ -2046,22 +2798,26 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     queuePosition: result.queuePosition,
                     message: result.message,
                     inviteSend: result.inviteSend,
+                    uniqueId: user.uniqueId || '',
                     fullName: user.userName || '',
-                    isReminder: isReminder
+                    isReminder: isReminder || isFinalReminder,
+                    isFinalReminder: isFinalReminder
                 });
 
-                if (!isReminder && result.status === 'Skipped' && result.inviteSend) {
+                if (!isReminder && !isFinalReminder && result.status === 'Skipped' && result.inviteSend) {
                     markInviteMailSent(user);
                     user.inviteSend = true;
                 }
-                if (isReminder && result.status === 'Completed') {
+                if ((isReminder || isFinalReminder) && result.status === 'Completed') {
                     markReminderSent(user);
                     user.reminderCount = Number(user.reminderCount || 0) + 1;
                 }
 
-                if (isReminder && result.status === 'Skipped') {
+                if ((isReminder || isFinalReminder) && result.status === 'Skipped') {
                     updateSendMailButtonForUser(user);
-                    throw new Error(result.message || 'Reminder not allowed for this guest.');
+                    throw new Error(result.message || (isFinalReminder ?
+                        'Final reminder not allowed for this guest.' :
+                        'Reminder not allowed for this guest.'));
                 }
 
                 if (result.status === 'Queued' || result.status === 'Processing' || result.status === 'Completed') {
@@ -2074,7 +2830,12 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             } catch (e) {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = originalText || (isReminder ? formatSendReminderLabel(user.reminderCount) : 'Send Mail');
+                    if (isFinalReminder) {
+                        const finalState = getFinalReminderButtonState(user);
+                        btn.textContent = originalText || (finalState && finalState.label) || 'Final Reminder';
+                    } else {
+                        btn.textContent = originalText || (isReminder ? formatSendReminderLabel(user.reminderCount) : 'Send Mail');
+                    }
                 }
                 throw e;
             }
@@ -2099,6 +2860,192 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             } catch (e) {
                 alert(isReminder ? `Failed to queue reminder: ${e.message}` : `Failed to queue invitation email: ${e.message}`);
             }
+        }
+
+        async function sendFinalReminderForUser(btn, encodedUserKey) {
+            const userKey = decodeURIComponent(encodedUserKey || '');
+            const user = users.find(u => getUserMailStatusKey(u) === userKey);
+            if (!user) {
+                alert('User not found.');
+                return;
+            }
+
+            if (!canSendFinalReminder(user)) {
+                alert('Final reminder is only for VIP, VIP-EN, General or Media guests with Pending status.');
+                return;
+            }
+
+            try {
+                await queueInviteEmailForUser(user, {
+                    button: btn,
+                    isFinalReminder: true
+                });
+            } catch (e) {
+                alert(`Failed to queue final reminder: ${e.message}`);
+            }
+        }
+
+        function getSendSmsButtonState(user) {
+            const phone = (user && user.phoneNumber || '').toString().trim();
+            if (!phone) {
+                return {
+                    label: 'No Phone',
+                    disabled: true,
+                    sent: false,
+                    title: 'Add a phone number before sending SMS.'
+                };
+            }
+            if (user && user.inviteSmsSend) {
+                return {
+                    label: 'SMS Logged',
+                    disabled: false,
+                    sent: true,
+                    title: `SMS placeholder already logged for ${phone}. Click to log again.`
+                };
+            }
+            return {
+                label: 'Send SMS',
+                disabled: false,
+                sent: false,
+                title: `Queue SMS invite (placeholder until SMS API is configured).\nPhone: ${phone}`
+            };
+        }
+
+        function buildInviteSmsPayload(user, options) {
+            const opts = options || {};
+            return {
+                fullName: user.userName || '',
+                emailId: user.emailId || '',
+                phoneNumber: user.phoneNumber || '',
+                userType: user.inviteType || '',
+                uniqueId: user.uniqueId || '',
+                isReminder: !!opts.isReminder
+            };
+        }
+
+        async function sendSmsForUser(btn, encodedUserKey) {
+            const userKey = decodeURIComponent(encodedUserKey || '');
+            const user = users.find(u => getUserMailStatusKey(u) === userKey);
+            if (!user) {
+                alert('User not found.');
+                return;
+            }
+
+            const state = getSendSmsButtonState(user);
+            if (state.disabled) {
+                alert(state.title || 'Cannot send SMS for this guest.');
+                return;
+            }
+
+            const originalText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Logging…';
+            }
+
+            try {
+                const response = await fetch(inviteSmsEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(buildInviteSmsPayload(user))
+                });
+                let body = null;
+                try {
+                    body = await response.json();
+                } catch (e) {}
+                if (!response.ok) {
+                    throw new Error((body && (body.message || body.Message)) || `${response.status} ${response.statusText}`);
+                }
+
+                user.inviteSmsSend = true;
+                if (body && (body.phoneNumber || body.PhoneNumber)) {
+                    user.phoneNumber = body.phoneNumber || body.PhoneNumber;
+                }
+
+                const nowIso = new Date().toISOString();
+                user.activities = user.activities || [];
+                user.activities.unshift({
+                    action: 'SmsPlaceholder',
+                    detail: `SMS invite placeholder to ${user.phoneNumber} (provider not configured yet)`,
+                    actor: 'dashboard',
+                    createdOn: nowIso
+                });
+
+                alert((body && (body.message || body.Message)) || 'SMS placeholder logged.');
+                updateSendSmsButtonForUser(user);
+                renderUsers();
+            } catch (e) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = originalText || 'Send SMS';
+                }
+                alert(`Failed to send SMS: ${e.message}`);
+            }
+        }
+
+        function findSendSmsButton(userKey) {
+            const key = (userKey || '').toString().trim().toLowerCase();
+            if (!key) return null;
+            const buttons = document.querySelectorAll('button[data-sms-key]');
+            for (const btn of buttons) {
+                if ((btn.getAttribute('data-sms-key') || '').toLowerCase() === key) return btn;
+            }
+            return null;
+        }
+
+        function applySendSmsButtonState(btn, state) {
+            if (!btn || !state) return;
+            btn.textContent = state.label;
+            btn.title = state.title || '';
+            btn.disabled = !!state.disabled;
+            btn.classList.toggle('sms-sent', !!state.sent);
+            btn.classList.add('sms-btn');
+            if (!btn.classList.contains('copy-btn')) btn.classList.add('copy-btn');
+        }
+
+        function updateSendSmsButtonForUser(user) {
+            if (!user) return;
+            const key = getUserMailStatusKey(user);
+            const btn = findSendSmsButton(key);
+            if (btn) applySendSmsButtonState(btn, getSendSmsButtonState(user));
+        }
+
+        function formatActivityLabel(action) {
+            const key = (action || '').toString();
+            const map = {
+                UserAdded: 'Added',
+                UserUpdated: 'Details changed',
+                NameChanged: 'Name changed',
+                GroupMoved: 'Moved to another group',
+                EmailSent: 'Email sent',
+                ReminderSent: 'Reminder sent',
+                FinalReminderSent: 'Final reminder',
+                ConfirmationSent: 'Confirmation sent',
+                SmsPlaceholder: 'SMS (placeholder)',
+                SmsSent: 'SMS sent',
+                StatusChanged: 'Status changed',
+                CheckedIn: 'Checked in',
+                PdfDownloaded: 'PDF downloaded',
+                EbadgeDownloaded: 'E-Badge downloaded',
+                WalletPassSent: 'Wallet pass sent',
+                VvipBodyUploaded: 'VVIP header uploaded'
+            };
+            return map[key] || key || 'Note';
+        }
+
+        function buildActivityHtml(user) {
+            const items = Array.isArray(user.activities) ? user.activities : [];
+            if (!items.length) {
+                return '<span style="color:var(--text-muted);font-style:italic">No activity recorded yet</span>';
+            }
+            return items.slice(0, 12).map(a => {
+                const label = formatActivityLabel(a.action || a.Action);
+                const detail = (a.detail || a.Detail || '').toString().trim();
+                const when = formatViewerTime(a.createdOn || a.CreatedOn);
+                return `<div class="activity-item"><span class="activity-action">${label}</span>${detail ? `<span class="activity-detail">${detail}</span>` : ''}<span class="activity-time">${when}</span></div>`;
+            }).join('');
         }
 
         async function importBulkFile() {
@@ -2134,16 +3081,22 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                 setImportStatus('Failed to parse file. Check format and try again.');
                 return;
             }
-            const defaultUserType = getUserTypeLabel(document.getElementById("userTypeSelect").value);
             objects = (objects || []).map(o => ({
                 fullName: (o.fullName || '').toString().trim(),
                 emailId: (o.emailId || '').toString().trim(),
-                userType: getUserTypeLabel((o.userType || '').toString().trim() || defaultUserType),
+                phoneNumber: (o.phoneNumber || '').toString().trim(),
+                userType: eventApi === "CapitalMarketConversation" && resolveUserType(o.userType) === "Awardee" ? "Awardee" : "General",
                 company: (o.company || '').toString().trim(),
                 position: (o.position || '').toString().trim(),
-            })).filter(o => o.fullName || o.emailId || o.userType || o.company || o.position);
+                status: (o.status || '').toString().trim(),
+            })).filter(o => o.fullName || o.emailId || o.userType || o.company || o.position || o.phoneNumber);
             if (!objects.length) {
                 setImportStatus('No valid rows found.');
+                return;
+            }
+            const groupId = selectedGroupId();
+            if (!groupId) {
+                setImportStatus('Choose a group before importing. Every guest must belong to one group.');
                 return;
             }
             let ok = 0,
@@ -2156,8 +3109,9 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     if (!item.fullName) throw new Error('Missing FullName');
                     if (!item.emailId) throw new Error('Missing EmailId');
                     if (!isValidEmail(item.emailId)) throw new Error('Invalid EmailId');
+                    const status = normalizeImportStatus(item.status);
 
-                    const response = await fetch(`${baseURL}/api/Users/create-user`, {
+                    const response = await fetch(`${baseURL}/api/${eventApi}/create-user`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -2165,12 +3119,22 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                         body: JSON.stringify({
                             fullName: item.fullName,
                             emailId: item.emailId,
+                            phoneNumber: item.phoneNumber,
                             userType: item.userType,
                             company: item.company,
-                            position: item.position
+                            position: item.position,
+                            status: status,
+                            groupId: groupId
                         })
                     });
-                    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+                    if (!response.ok) {
+                        let message = `${response.status} ${response.statusText}`;
+                        try {
+                            const body = await response.json();
+                            message = body.message || body.Message || message;
+                        } catch (e) {}
+                        throw new Error(message);
+                    }
                     ok++;
                 } catch (e) {
                     fail++;
@@ -2208,45 +3172,320 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             document.getElementById('statDeclinedBar').style.width = `${pct(declined)}%`;
         }
 
+        function parseActivityTimestamp(value) {
+            if (!value) return 0;
+            const ts = new Date(value).getTime();
+            return Number.isFinite(ts) ? ts : 0;
+        }
+
+        function getActivityTimes(user, actionNames) {
+            const wanted = new Set((actionNames || []).map(a => (a || '').toString()));
+            const items = Array.isArray(user?.activities) ? user.activities : [];
+            const times = [];
+            for (const item of items) {
+                const action = (item.action || item.Action || '').toString();
+                if (!wanted.has(action)) continue;
+                const ts = parseActivityTimestamp(item.createdOn || item.CreatedOn);
+                if (ts > 0) times.push(ts);
+            }
+            return times;
+        }
+
+        function getEmailSentAtMs(user) {
+            const times = getActivityTimes(user, ['EmailSent']);
+            if (!times.length) return 0;
+            return Math.min(...times);
+        }
+
+        function getStatusChangedAtMs(user, targetStatus) {
+            const status = targetStatus != null ? targetStatus : user?.status;
+            return getLatestStatusChangeTime(user, status);
+        }
+
+        function formatTimelineValue(ms) {
+            if (!ms) return '—';
+            return formatViewerTime(new Date(ms).toISOString()) || '—';
+        }
+
+        function getLatestStatusChangeTime(user, targetStatus) {
+            const normalizedTarget = normalizeStatus(targetStatus);
+            const items = Array.isArray(user?.activities) ? user.activities : [];
+            let latest = 0;
+
+            for (const item of items) {
+                const action = (item.action || item.Action || '').toString();
+                if (action !== 'StatusChanged') continue;
+
+                const detail = (item.detail || item.Detail || '').toString();
+                const arrow = detail.includes('→') ? '→' : (detail.includes('->') ? '->' : '');
+                if (!arrow) continue;
+
+                const afterArrow = detail.split(arrow).pop().trim();
+                if (normalizeStatus(afterArrow) !== normalizedTarget) continue;
+
+                latest = Math.max(latest, parseActivityTimestamp(item.createdOn || item.CreatedOn));
+            }
+
+            return latest;
+        }
+
+        function applySort(list, sortMode) {
+            if (sortMode === 'latest-accepted') {
+                return list
+                    .filter(u => normalizeStatus(u.status) === 'accepted')
+                    .sort((a, b) => getLatestStatusChangeTime(b, 'accepted') - getLatestStatusChangeTime(a, 'accepted'));
+            }
+            if (sortMode === 'latest-declined') {
+                return list
+                    .filter(u => normalizeStatus(u.status) === 'declined')
+                    .sort((a, b) => getLatestStatusChangeTime(b, 'declined') - getLatestStatusChangeTime(a, 'declined'));
+            }
+            return list;
+        }
+
+        function onSortOrderChange() {
+            const sort = document.getElementById('sortOrder').value;
+            const statusEl = document.getElementById('statusFilter');
+            if (sort === 'latest-accepted') statusEl.value = 'accepted';
+            else if (sort === 'latest-declined') statusEl.value = 'declined';
+            applyFilters();
+        }
+
+        function onStatusFilterChange() {
+            const sortEl = document.getElementById('sortOrder');
+            const status = document.getElementById('statusFilter').value;
+            if (sortEl.value === 'latest-accepted' && status !== 'accepted') sortEl.value = 'default';
+            if (sortEl.value === 'latest-declined' && status !== 'declined') sortEl.value = 'default';
+            applyFilters();
+        }
+
+        function formatDeclineReason(user) {
+            const reason = (user.declineReason || '').trim();
+            const note = (user.declineReasonNote || '').trim();
+            if (!reason && !note) return '';
+            if (reason === 'Other') return note ? `Other (please specify): ${note}` : 'Other (please specify).';
+            return reason || note;
+        }
+
+        function escapeHtml(value) {
+            return (value || '').toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatGroupLabel(group) {
+            if (!group) return 'Ungrouped';
+            const date = (group.eventDate || '').toString().slice(0, 10);
+            return [group.name, group.memberName, date].filter(Boolean).join(' · ');
+        }
+
+        function setGroupStatus(msg) {
+            const el = document.getElementById('groupStatus');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.toggle('visible', !!msg);
+        }
+
+        function fillGroupSelects() {
+            const guestSel = document.getElementById('guestGroupSelect');
+            const filterSel = document.getElementById('groupFilter');
+            const guestValue = guestSel ? guestSel.value : '';
+            const filterValue = filterSel ? filterSel.value : '';
+            const options = guestGroups.map(group =>
+                `<option value="${group.id}">${escapeHtml(formatGroupLabel(group))}</option>`).join('');
+            if (guestSel) {
+                guestSel.innerHTML = `<option value="">Select group</option>${options}`;
+                if (guestValue && [...guestSel.options].some(option => option.value === guestValue)) {
+                    guestSel.value = guestValue;
+                }
+            }
+            if (filterSel) {
+                const ungrouped = users.some(user => !user.groupId) ?
+                    '<option value="0">Ungrouped</option>' :
+                    '';
+                filterSel.innerHTML = `<option value="">All groups</option>${options}${ungrouped}`;
+                if (filterValue && [...filterSel.options].some(option => option.value === filterValue)) {
+                    filterSel.value = filterValue;
+                }
+            }
+        }
+
+        function selectedGroupId() {
+            const value = Number(document.getElementById('guestGroupSelect')?.value || 0);
+            return value > 0 ? value : 0;
+        }
+
+        function toggleGuestGroup(groupKey) {
+            const key = String(groupKey);
+            if (openGroupIds.has(key)) openGroupIds.delete(key);
+            else openGroupIds.add(key);
+            const section = document.querySelector('.guest-group[data-group-key="' + key + '"]');
+            if (section) section.classList.toggle('is-open', openGroupIds.has(key));
+        }
+
+        function focusAddForGroup(groupId) {
+            const sel = document.getElementById('guestGroupSelect');
+            if (sel) sel.value = String(groupId);
+            openGroupIds.add(String(groupId));
+            const section = document.querySelector('.guest-group[data-group-key="' + groupId + '"]');
+            if (section) section.classList.add('is-open');
+            switchTab('manual');
+            const name = document.getElementById('fullNameInput');
+            if (name) name.focus();
+            document.getElementById('paneManual')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        async function createGroup() {
+            const name = (document.getElementById('groupNameInput')?.value || '').trim();
+            const memberName = (document.getElementById('groupMemberInput')?.value || '').trim();
+            const eventDate = (document.getElementById('groupDateInput')?.value || '').trim();
+            if (!name || !memberName || !eventDate) {
+                setGroupStatus('Enter a group name, member, and date.');
+                return;
+            }
+            setGroupStatus('Creating group...');
+            try {
+                const response = await fetch(`${baseURL}/api/${eventApi}/groups`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        memberName,
+                        eventDate
+                    })
+                });
+                let body = {};
+                try {
+                    body = await response.json();
+                } catch (e) {}
+                if (!response.ok) {
+                    throw new Error(body.message || body.Message || `${response.status} ${response.statusText}`);
+                }
+                document.getElementById('groupNameInput').value = '';
+                document.getElementById('groupMemberInput').value = '';
+                document.getElementById('groupDateInput').value = '';
+                if (body.id || body.Id) {
+                    const sel = document.getElementById('guestGroupSelect');
+                    if (sel) sel.dataset.pendingId = String(body.id || body.Id);
+                }
+                setGroupStatus(`Group "${name}" created.`);
+                await fetchUsers(false);
+            } catch (e) {
+                setGroupStatus(`Could not create group: ${e.message}`);
+            }
+        }
+
+        async function sendGroupInvites(groupId) {
+            const pending = users.filter(user =>
+                Number(user.groupId) === Number(groupId) &&
+                user.emailId &&
+                !isInviteMailAlreadySent(user));
+            if (!pending.length) {
+                alert('No guests in this group are waiting for an invitation.');
+                return;
+            }
+            if (!confirm(`Send invitations to ${pending.length} guest(s) who have not been invited yet?`)) return;
+            let ok = 0;
+            let fail = 0;
+            for (const user of pending) {
+                try {
+                    await queueInviteEmailForUser(user, {});
+                    ok++;
+                } catch (e) {
+                    fail++;
+                }
+            }
+            alert(`Invitations queued: ${ok}. Failed: ${fail}.`);
+            fetchUsers(true);
+        }
+
         function applyFilters() {
             const search = document.getElementById('searchInput').value.toLowerCase().trim();
             const status = document.getElementById('statusFilter').value.toLowerCase().trim();
-            filteredUsers = users.filter(u =>
-                (!search || (u.userName && u.userName.toLowerCase().includes(search))) &&
-                (!status || normalizeStatus(u.status) === status)
-            );
+            const groupFilter = (document.getElementById('groupFilter')?.value || '').trim();
+            const sortMode = document.getElementById('sortOrder').value;
+            filteredUsers = users.filter(u => {
+                const haystack = [
+                    u.userName,
+                    u.emailId,
+                    u.phoneNumber,
+                    u.company,
+                    u.position,
+                    u.groupName,
+                    u.groupMemberName,
+                    u.seatCode,
+                    displayForStoredSeat(u.seatCode)
+                ].map(v => (v || '').toString().toLowerCase()).join(' ');
+                const groupOk = !groupFilter ||
+                    (groupFilter === '0' ? !u.groupId : String(u.groupId) === groupFilter);
+                return (!search || haystack.includes(search)) &&
+                    (!status || normalizeStatus(u.status) === status) &&
+                    groupOk;
+            });
+            filteredUsers = applySort(filteredUsers, sortMode);
             renderUsers();
         }
 
         function getInviteClass(type) {
-            if (!type) return 'invite-default';
-            const key = normalizeUserTypeKey(type);
-            if (key === 'tier1' || key === 'deputygovernor' || key === 'deputygoverner') return 'invite-DeputyGovernor';
-            if (key === 'tier2' || key === 'guest') return 'invite-Guest';
-            if (key === 'tier3' || key === 'students' || key === 'student') return 'invite-Students';
-            const t = type.toUpperCase();
-            if (t.includes('VVIP')) return 'invite-VVIP';
-            if (t.includes('VIP')) return 'invite-VIP';
-            if (t.includes('MEDIA')) return 'invite-Media';
-            if (t.includes('ORGANIZER')) return 'invite-Organizer';
+            const key = resolveUserType(type);
+            if (key === 'VVIP') return 'invite-VVIP';
+            if (key === 'VIP') return 'invite-VIP';
+            if (key === 'VIP-EN') return 'invite-VIP-EN';
+            if (key === 'Media') return 'invite-Media';
+            if (key === 'Awardee') return 'invite-Awardee';
+            if (key === 'General') return 'invite-General';
             return 'invite-default';
         }
 
         function getInviteLabel(type) {
             if (!type) return 'N/A';
-            const key = normalizeUserTypeKey(type);
-            if (key === 'tier1' || key === 'deputygovernor' || key === 'deputygoverner') return 'Deputy Governor';
-            if (key === 'tier2' || key === 'guest') return 'Guest';
-            if (key === 'tier3' || key === 'students' || key === 'student') return 'Students';
-            const t = type.toUpperCase();
-            if (t.includes('VVIP')) return '★ VVIP';
-            if (t.includes('VIP')) return '◆ VIP';
-            if (t.includes('MEDIA')) return '📷 Media';
-            if (t.includes('ORGANIZER')) return '⚙ Organizer';
-            if (t.includes('MANAGEMENT')) return 'Management';
-            if (t.includes('EXTERNAL')) return 'External';
-            if (t.includes('PHYSICAL')) return 'Physical Invite';
-            return type;
+            const key = resolveUserType(type);
+            if (key === 'VIP-EN') return 'VIP - EN';
+            return key;
+        }
+
+        function buildGroupHeader(bucket) {
+            const header = document.createElement('div');
+            header.className = 'guest-group-head';
+            const key = bucket.group ? String(bucket.group.id) : '0';
+            if (!bucket.group) {
+                header.innerHTML = `
+                    <button class="guest-group-toggle" type="button" onclick="toggleGuestGroup('${key}')">
+                        <span class="guest-group-chevron" aria-hidden="true"></span>
+                        <span>
+                            <div class="guest-group-title">Ungrouped</div>
+                            <div class="guest-group-meta">${bucket.users.length} guest${bucket.users.length === 1 ? '' : 's'}</div>
+                        </span>
+                    </button>`;
+                return header;
+            }
+            const group = bucket.group;
+            const unsent = bucket.users.filter(user => user.emailId && !isInviteMailAlreadySent(user)).length;
+            header.innerHTML = `
+                <button class="guest-group-toggle" type="button" onclick="toggleGuestGroup('${key}')">
+                    <span class="guest-group-chevron" aria-hidden="true"></span>
+                    <span>
+                        <div class="guest-group-title">${escapeHtml(group.name)}</div>
+                        <div class="guest-group-meta">${escapeHtml(group.memberName || '')} · ${(group.eventDate || '').toString().slice(0, 10)} · ${bucket.users.length} guest${bucket.users.length === 1 ? '' : 's'} · ${unsent} not invited</div>
+                    </span>
+                </button>
+                <div class="guest-group-actions">
+                    <button class="btn btn-primary" type="button" onclick="focusAddForGroup(${Number(group.id)})">＋ Add guest</button>
+                    <button class="btn btn-primary" type="button" onclick="downloadGroupZip(${Number(group.id)}, 'pdf')">⬇ PDFs</button>
+                    <button class="btn btn-success" type="button" onclick="downloadGroupZip(${Number(group.id)}, 'qr')">⬇ E-Badges</button>
+                    <button class="btn btn-success" type="button" onclick="downloadGroupZip(${Number(group.id)}, 'qr-pdf')">⬇ E-Badge PDFs</button>
+                    <button class="btn btn-ghost" type="button" onclick="exportGroupRsvp(${Number(group.id)})">⬇ RSVP report</button>
+                    <button class="btn btn-ghost" type="button" onclick="sendGroupInvites(${Number(group.id)})">✉ Send unsent</button>
+                    <button class="btn btn-ghost" type="button" onclick="deleteGroup(${Number(group.id)})">Delete group</button>
+                </div>`;
+            return header;
         }
 
         function renderUsers() {
@@ -2254,30 +3493,92 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             container.innerHTML = '';
 
             const count = filteredUsers.length;
+            const groupFilter = (document.getElementById('groupFilter')?.value || '').trim();
+            const searchActive = !!((document.getElementById('searchInput')?.value || '').trim() ||
+                (document.getElementById('statusFilter')?.value || '').trim());
             document.getElementById('resultsCount').innerHTML = `Showing <strong>${count}</strong> guest${count !== 1 ? 's' : ''}`;
 
-            if (!count) {
+            const searchQuery = (document.getElementById('searchInput')?.value || '').trim();
+            const buckets = [];
+            if (searchQuery) {
+                if (filteredUsers.length) buckets.push({
+                    group: null,
+                    users: filteredUsers,
+                    flat: true
+                });
+            } else {
+            guestGroups.forEach(group => {
+                if (groupFilter && groupFilter !== String(group.id)) return;
+                const members = filteredUsers.filter(user => Number(user.groupId) === Number(group.id));
+                if (searchActive && !members.length) return;
+                buckets.push({
+                    group,
+                    users: members
+                });
+            });
+            if (!groupFilter || groupFilter === '0') {
+                const loose = filteredUsers.filter(user => !user.groupId);
+                if (loose.length) buckets.push({
+                    group: null,
+                    users: loose
+                });
+            }
+            const placed = new Set(buckets.flatMap(bucket => bucket.users.map(user => user.uniqueId)));
+            filteredUsers.filter(user => user.uniqueId && !placed.has(user.uniqueId)).forEach(user => {
+                if (groupFilter && groupFilter !== String(user.groupId || 0)) return;
+                const bucket = {
+                    group: user.groupId ? {
+                        id: user.groupId,
+                        name: user.groupName || 'Group',
+                        memberName: user.groupMemberName || '',
+                        eventDate: user.groupEventDate || ''
+                    } : null,
+                    users: [user]
+                };
+                buckets.push(bucket);
+            });
+            }
+
+            if (!buckets.length) {
                 container.innerHTML = `
         <div class="empty-state">
           <div class="empty-state-icon">🔍</div>
-          <div class="empty-state-title">No VIPs Found</div>
-          <div class="empty-state-text">Try adjusting your search or filter criteria.</div>
+          <div class="empty-state-title">${guestGroups.length ? 'No guests found' : 'Create a group first'}</div>
+          <div class="empty-state-text">${guestGroups.length ? 'Try another group, search, or status.' : 'Add a group, then add guests into it.'}</div>
         </div>`;
                 return;
             }
 
-            filteredUsers.forEach((u, idx) => {
+            if (groupFilter && groupFilter !== lastGroupFilterOpened) {
+                openGroupIds.add(groupFilter);
+                lastGroupFilterOpened = groupFilter;
+            }
+            if (!groupFilter) lastGroupFilterOpened = '';
+
+            buckets.forEach(bucket => {
+                const section = document.createElement('section');
+                const key = bucket.group ? String(bucket.group.id) : '0';
+                section.className = 'guest-group' + (bucket.flat ? ' is-flat' : (openGroupIds.has(key) ? ' is-open' : ''));
+                section.dataset.groupKey = key;
+                if (!bucket.flat) section.appendChild(buildGroupHeader(bucket));
+                const list = document.createElement('div');
+                list.className = 'guest-group-cards';
+                if (!bucket.users.length) {
+                    list.innerHTML = '<div class="guest-group-empty">No guests in this group yet.</div>';
+                }
+                bucket.users.forEach((u, idx) => {
                 const statusRaw = normalizeStatus(u.status || 'pending');
                 const card = document.createElement('div');
                 card.className = `user-card status-${statusRaw}`;
-                card.style.animationDelay = `${idx * 40}ms`;
+                if (idx < 10) card.style.animationDelay = `${idx * 20}ms`;
 
                 // Company and position from API (sample: { userName, company, position })
                 const position = (u.position || u.Position || u.userPosition || '').toString().trim() || '—';
                 const company = (u.company || u.Company || u.companyName || u.CompanyName || '').toString().trim() || '—';
                 const emailAddress = (u.emailId || u.EmailId || '').toString().trim() || '—';
-                const rsvpLink = (u.urlLink || '').toString().trim();
-                const emailInviteLink = (u.emailInviteLink || '').toString().trim();
+                const phoneNumber = (u.phoneNumber || u.PhoneNumber || '').toString().trim();
+                const phoneDisplay = phoneNumber || '—';
+                const emailInviteLink = (u.emailInviteLink || u.urlLink || '').toString().trim();
                 const userMailStatusKey = encodeURIComponent(getUserMailStatusKey(u));
                 const mailBtnState = getSendMailButtonState(u);
                 const sendMailButtonLabel = mailBtnState.label;
@@ -2287,6 +3588,19 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     mailBtnState.failed ? 'mail-failed' : '',
                     mailBtnState.isReminder ? 'mail-reminder' : ''
                 ].filter(Boolean).join(' ');
+                const smsBtnState = getSendSmsButtonState(u);
+                const sendSmsButtonClass = [
+                    'copy-btn',
+                    'sms-btn',
+                    smsBtnState.sent ? 'sms-sent' : ''
+                ].filter(Boolean).join(' ');
+                const finalReminderState = getFinalReminderButtonState(u);
+                const finalReminderButtonHtml = finalReminderState ? `
+              <button class="copy-btn mail-final-reminder${finalReminderState.failed ? ' mail-failed' : ''}"
+                data-final-reminder-key="${getUserMailStatusKey(u)}"
+                title="${finalReminderState.title}"
+                onclick="sendFinalReminderForUser(this, '${userMailStatusKey}')"
+                ${finalReminderState.disabled ? 'disabled' : ''}>${finalReminderState.label}</button>` : '';
 
                 // Check-in HTML
                 let checkinHTML = '<span style="color:var(--text-muted);font-style:italic">No check-ins recorded</span>';
@@ -2295,13 +3609,14 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     Object.entries(u.checkInTimes).forEach(([inviteType, timestamps]) => {
                         if (Array.isArray(timestamps)) {
                             timestamps.forEach(ts => {
-                                const d = new Date(ts);
-                                entries.push(`<span>🕓 ${d.toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })} — ${inviteType}</span>`);
+                                entries.push(`<span>🕓 ${formatViewerTime(ts)} — ${inviteType}</span>`);
                             });
                         }
                     });
                     if (entries.length) checkinHTML = entries.join('<br>');
                 }
+
+                const activityHTML = buildActivityHtml(u);
 
                 // Additional guests
                 let guestsHTML = '';
@@ -2314,14 +3629,30 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
           </div>`;
                 }
 
-                // QR
-                let qrHTML = `<div class="qr-frame"><div class="qr-empty">🎫</div></div><div class="qr-caption">No QR generated</div>`;
+                // QR — network QR URLs are lazy-loaded so /users paint is not blocked by N image calls
+                let qrHTML = `<div class="qr-frame"><div class="qr-empty">🎫</div></div><div class="qr-caption">No E-Badge</div>`;
                 let dlBtn = '';
-                if (u.qrCode) {
-                    qrHTML = `<div class="qr-frame"><img src="data:image/png;base64,${u.qrCode}" alt="QR Code" /></div>
-                  <div class="qr-caption">Scan to view invite</div>`;
-                    dlBtn = `<button class="btn-download" onclick="downloadQR('${u.qrCode}','${u.userName}')">⬇ Download QR</button>`;
+                const safeUid = String(u.uniqueId || '').replace(/'/g, "\\'");
+                const safeName = String(u.userName || '').replace(/'/g, "\\'");
+                const pdfBtn = safeUid ?
+                    `<button class="btn-download" onclick="downloadInvitePdf('${safeUid}','${safeName}')">⬇ Download invite-card</button>` :
+                    '';
+                const qrSrc = u.qrCode ?
+                    `data:image/png;base64,${u.qrCode}` :
+                    (u.qrCodeUrl || '');
+                const qrCardSrc = u.qrCardUrl || (u.uniqueId ? `${baseURL}/api/${eventApi}/qr-card/${encodeURIComponent(u.uniqueId)}` : qrSrc);
+                if (qrSrc) {
+                    const isInline = qrSrc.indexOf('data:') === 0;
+                    const imgTag = isInline ?
+                        `<img src="${qrSrc}" alt="E-Badge" />` :
+                        `<img class="qr-lazy" data-qr-src="${qrSrc}" alt="E-Badge" width="120" height="120" decoding="async" />`;
+                    qrHTML = `<div class="qr-frame">${imgTag}</div>
+                  <div class="qr-caption"></div>`;
+                    const safeCard = String(qrCardSrc).replace(/'/g, "\\'");
+                    dlBtn = `<button class="btn-download" onclick="downloadQR('${safeCard}','${safeName}','${safeUid}')">⬇ E-Badge image</button>` +
+                        `<button class="btn-download" onclick="downloadQrPdf('${safeCard}','${safeName}','${safeUid}')">⬇ E-Badge PDF</button>`;
                 }
+                dlBtn = `${pdfBtn}${dlBtn}`;
 
                 const statusBadgeClass = {
                     pending: 'status-pending-badge',
@@ -2333,6 +3664,11 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     accepted: 'Accepted',
                     declined: 'Declined'
                 } [statusRaw] || 'Pending';
+                const emailSentLabel = formatTimelineValue(getEmailSentAtMs(u));
+                const statusChangedLabel = formatTimelineValue(getStatusChangedAtMs(u, statusRaw));
+                const declineReasonText = statusRaw === "declined"
+                    ? formatDeclineReason(u)
+                    : "";
 
                 card.innerHTML = `
         <div class="card-layout">
@@ -2340,10 +3676,12 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
 
             <div class="card-top">
               <div class="card-name-row">
-                <div class="card-name">${u.userName || 'VIP Guest'}</div>
-                <span class="invite-badge ${getInviteClass(u.inviteType)}">${getInviteLabel(u.inviteType)}</span>
+                <div class="card-name">${u.userName || 'Guest'}${eventApi === "CapitalMarketConversation" ? `<span class="seat-badge">${escapeHtml(getUserTypeLabel(u.inviteType))}</span>` : ''}${u.seatCode ? `<span class="seat-badge">${escapeHtml(displayForStoredSeat(u.seatCode))}</span>` : ''}</div>
               </div>
-              <span class="status-badge ${statusBadgeClass}">${statusLabel}</span>
+              <div class="card-status">
+                <span class="status-badge ${statusBadgeClass}">${statusLabel}</span>
+                ${declineReasonText ? `<div class="decline-note">${escapeHtml(declineReasonText)}</div>` : ""}
+              </div>
             </div>
 
             <div class="card-meta">
@@ -2352,19 +3690,42 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
               <span class="card-meta-position">${position}</span>
               <span class="card-meta-sep">·</span>
               <span class="card-meta-email" title="${emailAddress}">${emailAddress}</span>
+              <span class="card-meta-sep">·</span>
+              <span class="card-meta-phone" title="${phoneDisplay}">${phoneDisplay}</span>
+            </div>
+
+            <div class="card-times">
+              <span><strong>Email sent:</strong> ${emailSentLabel}</span>
+              <span><strong>Status changed:</strong> ${statusChangedLabel}</span>
+            </div>
+
+            <div class="card-admin">
+              <select aria-label="Guest status" onchange="changeUserStatus('${safeUid}', this)">
+                <option value="pending"${statusRaw === 'pending' ? ' selected' : ''}>Pending</option>
+                <option value="accepted"${statusRaw === 'accepted' ? ' selected' : ''}>Accepted</option>
+                <option value="declined"${statusRaw === 'declined' ? ' selected' : ''}>Declined</option>
+              </select>
+              <button class="btn btn-ghost" type="button" onclick="openEditUser('${safeUid}')">Edit</button>
+              <button class="btn btn-ghost" type="button" onclick="deleteGuest('${safeUid}')">Delete</button>
             </div>
 
             <div class="url-row">
               <span class="url-icon">✉️</span>
               <div class="url-text" title="${emailInviteLink || ''}">${emailInviteLink || 'No email invite link available'}</div>
               <button class="copy-btn" onclick="copyURL(this, '${emailInviteLink}')">Copy</button>
-              <button class="copy-btn" onclick="openRSVP('${rsvpLink}')">View Invitation</button>
-              <button class="${sendMailButtonClass}" data-mail-key="${getUserMailStatusKey(u)}" title="${sendMailButtonTitle}" onclick="sendInviteForUser(this, '${userMailStatusKey}')" ${mailBtnState.disabled ? 'disabled' : ''}>${sendMailButtonLabel}</button>
+              <button class="copy-btn" onclick="openRSVP('${emailInviteLink}')">View Invitation</button>
+              <button class="${sendMailButtonClass}" data-mail-key="${getUserMailStatusKey(u)}" title="${sendMailButtonTitle}" onclick="sendInviteForUser(this, '${userMailStatusKey}')" ${mailBtnState.disabled ? 'disabled' : ''}>${sendMailButtonLabel}</button>${finalReminderButtonHtml}
+              <button class="${sendSmsButtonClass}" data-sms-key="${getUserMailStatusKey(u)}" title="${smsBtnState.title}" onclick="sendSmsForUser(this, '${userMailStatusKey}')" ${smsBtnState.disabled ? 'disabled' : ''}>${smsBtnState.label}</button>
             </div>
 
             <div class="checkin-row">
-              <div class="checkin-label">Check-in History</div>
+              <div class="checkin-label">Check-in History · ${getViewerTimeZoneLabel()}</div>
               <div class="checkin-entries">${checkinHTML}</div>
+            </div>
+
+            <div class="activity-row">
+              <div class="checkin-label">Activity / Notes</div>
+              <div class="activity-entries">${activityHTML}</div>
             </div>
 
           </div>
@@ -2377,8 +3738,53 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
 
         ${guestsHTML}`;
 
-                container.appendChild(card);
+                list.appendChild(card);
+                });
+                section.appendChild(list);
+                container.appendChild(section);
             });
+
+            hydrateLazyQrImages(container);
+        }
+
+        let qrLazyObserver = null;
+
+        function hydrateLazyQrImages(root) {
+            const imgs = (root || document).querySelectorAll('img.qr-lazy[data-qr-src]');
+            if (!imgs.length) return;
+
+            if (!('IntersectionObserver' in window)) {
+                imgs.forEach((img) => {
+                    img.src = img.getAttribute('data-qr-src');
+                    img.removeAttribute('data-qr-src');
+                    img.classList.remove('qr-lazy');
+                });
+                return;
+            }
+
+            if (qrLazyObserver) {
+                qrLazyObserver.disconnect();
+            }
+
+            qrLazyObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const img = entry.target;
+                    const src = img.getAttribute('data-qr-src');
+                    if (src) {
+                        img.src = src;
+                        img.removeAttribute('data-qr-src');
+                        img.classList.remove('qr-lazy');
+                    }
+                    qrLazyObserver.unobserve(img);
+                });
+            }, {
+                root: null,
+                rootMargin: '160px 0px',
+                threshold: 0.01
+            });
+
+            imgs.forEach((img) => qrLazyObserver.observe(img));
         }
 
         function copyURL(btn, url) {
@@ -2406,21 +3812,823 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             window.open(url, '_blank', 'noopener,noreferrer');
         }
 
-        function downloadQR(base64, name) {
+        function badgeEventName() {
+            return eventApi === 'CapitalMarketConversation' ? 'Excellence Award 2026' : 'azm';
+        }
+
+        function safeDownloadPart(value, fallback) {
+            const safe = String(value || '')
+                .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return safe || fallback;
+        }
+
+        function groupLabelForUser(user) {
+            const group = guestGroups.find(item => Number(item.id) === Number(user && user.groupId));
+            return safeDownloadPart((user && user.groupName) || (group && group.name), 'Ungrouped');
+        }
+
+        function pdfSafeGuestName(name) {
+            let result = '';
+            for (const c of String(name || '').trim()) {
+                if (/^[\p{L}\p{N}]$/u.test(c) || c === '-' || c === '_' || c === ' ') result += c;
+            }
+            result = result.replace(/^-+|-+$/g, '');
+            return result.length > 60 ? result.slice(0, 60) : result;
+        }
+
+        function takeGuestForZipName(remaining, zipGuestName) {
+            const raw = pdfSafeGuestName(zipGuestName).toLowerCase();
+            const base = raw.replace(/_\d+$/, '');
+            const keys = raw && raw !== base ? [raw, base] : [raw];
+            for (const key of keys) {
+                if (!key) continue;
+                const matchAt = remaining.findIndex(user => pdfSafeGuestName(user.userName).toLowerCase() === key);
+                if (matchAt >= 0) return remaining.splice(matchAt, 1)[0];
+            }
+            return null;
+        }
+
+        function guestByDownloadName(name) {
+            const key = pdfSafeGuestName(name).toLowerCase().replace(/_\d+$/, '');
+            return users.find(item => pdfSafeGuestName(item.userName).toLowerCase() === key) ||
+                users.find(item => (item.userName || '').toString().trim().toLowerCase() === String(name || '').trim().toLowerCase()) ||
+                null;
+        }
+
+        function badgeFileStem(name, uniqueId) {
+            const safe = safeDownloadPart(name, 'Guest');
+            if (eventApi !== 'CapitalMarketConversation') return `${safe} - ${badgeEventName()}`;
+            const user = (uniqueId && guestById(uniqueId)) || guestByDownloadName(name);
+            const guest = safeDownloadPart(user && user.userName, safe);
+            const group = user ? groupLabelForUser(user) : '';
+            return group ? `${group} - ${guest}` : guest;
+        }
+
+        function inviteCardFileName(name, uniqueId) {
+            return `${badgeFileStem(name, uniqueId)}.jpg`;
+        }
+
+        function badgeNameFromZipEntry(fileName) {
+            let base = String(fileName || '').replace(/\.(jpe?g|png|pdf)$/i, '');
+            base = base.replace(/^Saudi Aramco Excellence Awards 2025-2026\s*-\s*/i, '');
+            base = base.replace(/\s*-\s*(CapitalMarketConversation|AramcoFarewell)(Invite|Ebadge)?$/i, '');
+            base = base.replace(/(CapitalMarketConversation|AramcoFarewell)(Invite|Ebadge)?$/i, '');
+            base = base.replace(/[\s-]+$/g, '').trim();
+            return base || 'Guest';
+        }
+
+        function uniqueDownloadName(used, name) {
+            const key = name.toLowerCase();
+            if (!used.has(key)) {
+                used.add(key);
+                return name;
+            }
+            const dot = name.lastIndexOf('.');
+            const stem = dot > 0 ? name.slice(0, dot) : name;
+            const ext = dot > 0 ? name.slice(dot) : '';
+            let n = 2;
+            let next = `${stem} (${n})${ext}`;
+            while (used.has(next.toLowerCase())) {
+                n += 1;
+                next = `${stem} (${n})${ext}`;
+            }
+            used.add(next.toLowerCase());
+            return next;
+        }
+
+        function saveDownloadBlob(blob, filename) {
+            const objectUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = "data:image/png;base64," + base64;
-            a.download = `QR_${(name || 'VIP').replace(/\s+/g, '_')}_${Date.now()}.png`;
+            a.href = objectUrl;
+            a.download = filename;
+            a.rel = 'noopener';
+            a.style.display = 'none';
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        }
+
+        async function downloadInvitePdf(uniqueId, name) {
+            if (!uniqueId) return;
+            const url = `${baseURL}/api/${eventApi}/invite-pdf/${encodeURIComponent(uniqueId)}`;
+            if (eventApi !== 'CapitalMarketConversation') {
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return;
+            }
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Invite download failed');
+                saveDownloadBlob(await res.blob(), `${badgeFileStem(name, uniqueId)}.pdf`);
+            } catch (err) {
+                console.error(err);
+                alert('Could not download the invite PDF. Please try again.');
+            }
+        }
+
+        function setBulkDownloadStatus(msg, kind) {
+            const el = document.getElementById('bulkDownloadStatus');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.remove('error', 'ok');
+            if (kind) el.classList.add(kind);
+        }
+
+        function getBulkDownloadEmailsText() {
+            return (document.getElementById('bulkDownloadEmails')?.value || '').trim();
+        }
+
+        function normalizeImportStatus(value) {
+            const status = (value || '').toString().trim().toLowerCase();
+            if (!status || status === 'pending' || status === 'pendng') return 'Pending';
+            if (status === 'accept' || status === 'accepted') return 'Accepted';
+            if (status === 'decline' || status === 'declined' || status === 'declain') return 'Declined';
+            throw new Error('Status must be accept, decline, or pending');
+        }
+
+        function guestById(uniqueId) {
+            return users.find(user => String(user.uniqueId) === String(uniqueId)) || null;
+        }
+
+        async function readApiError(response) {
+            let message = `${response.status} ${response.statusText}`;
+            try {
+                const text = await response.text();
+                if (text) {
+                    try {
+                        const body = JSON.parse(text);
+                        message = body.message || body.Message || body.title || text;
+                    } catch (e) {
+                        message = text;
+                    }
+                }
+            } catch (e) {}
+            return message;
+        }
+
+        async function changeUserStatus(uniqueId, selectEl) {
+            const user = guestById(uniqueId);
+            const next = normalizeImportStatus(selectEl.value);
+            const current = normalizeImportStatus(user && user.status);
+            if (!user || next === current) return;
+            const label = next;
+            if (!confirm(`Change ${user.userName || 'this guest'} from ${current} to ${label}? This is recorded as status changed by admin.`)) {
+                selectEl.value = current.toLowerCase();
+                return;
+            }
+            selectEl.disabled = true;
+            try {
+                const response = await fetch(`${baseURL}/api/${eventApi}/admin/user-status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uniqueId: user.uniqueId, status: next })
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                await fetchUsers(true);
+            } catch (e) {
+                alert(e.message || 'Could not change the status.');
+                selectEl.value = current.toLowerCase();
+            } finally {
+                selectEl.disabled = false;
+            }
+        }
+
+        function fillEditGroups(selectedId) {
+            const select = document.getElementById('editGroup');
+            select.innerHTML = guestGroups.map(group =>
+                `<option value="${Number(group.id)}">${escapeHtml(group.name || 'Group')}</option>`
+            ).join('');
+            if (selectedId) select.value = String(selectedId);
+        }
+
+        function openEditUser(uniqueId) {
+            const user = guestById(uniqueId);
+            if (!user) return;
+            document.getElementById('editUserForm').dataset.uniqueId = user.uniqueId;
+            document.getElementById('editFullName').value = user.userName || '';
+            document.getElementById('editEmail').value = user.emailId || '';
+            document.getElementById('editPhone').value = user.phoneNumber || '';
+            document.getElementById('editCompany').value = user.company || '';
+            document.getElementById('editPosition').value = user.position || '';
+            const editType = document.getElementById('editInviteType');
+            if (editType) editType.value = resolveUserType(user.inviteType) === "Awardee" ? "Awardee" : "General";
+            fillEditGroups(user.groupId);
+            document.getElementById('editUserModal').hidden = false;
+        }
+
+        function closeEditUser() {
+            document.getElementById('editUserModal').hidden = true;
+        }
+
+        async function saveEditUser(event) {
+            event.preventDefault();
+            const uniqueId = document.getElementById('editUserForm').dataset.uniqueId;
+            const user = guestById(uniqueId);
+            if (!user) return;
+            const payload = {
+                uniqueId: user.uniqueId,
+                fullName: document.getElementById('editFullName').value.trim(),
+                emailId: document.getElementById('editEmail').value.trim(),
+                phoneNumber: document.getElementById('editPhone').value.trim(),
+                company: document.getElementById('editCompany').value.trim(),
+                position: document.getElementById('editPosition').value.trim(),
+                userType: eventApi === "CapitalMarketConversation" ? (document.getElementById('editInviteType').value || "General") : "General",
+                groupId: Number(document.getElementById('editGroup').value)
+            };
+            if (!payload.fullName || !payload.emailId) {
+                alert('Name and email are required.');
+                return;
+            }
+            if (!isValidEmail(payload.emailId)) {
+                alert('Enter a valid email.');
+                return;
+            }
+            if (!payload.groupId) {
+                alert('Choose a group.');
+                return;
+            }
+            try {
+                const response = await fetch(`${baseURL}/api/${eventApi}/update-user`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                closeEditUser();
+                await fetchUsers(true);
+            } catch (e) {
+                alert(e.message || 'Could not save this guest.');
+            }
+        }
+
+        function guestNeedsDeleteWarning(user) {
+            const status = normalizeStatus(user && user.status);
+            const mailed = !!(user && (user.inviteSend || user.InviteSend));
+            const noted = (user && user.activities || []).some(item => {
+                const action = (item.action || '').toString();
+                return action === 'EmailSent' || action === 'ReminderSent' || action === 'FinalReminderSent' || action === 'ConfirmationSent' || action === 'StatusChanged';
+            });
+            return status !== 'pending' || mailed || noted;
+        }
+
+        async function deleteGuest(uniqueId) {
+            const user = guestById(uniqueId);
+            if (!user) return;
+            const warned = guestNeedsDeleteWarning(user);
+            const message = warned
+                ? `${user.userName || 'This guest'} already has an invitation, a status other than pending, or activity notes. Delete anyway? This cannot be undone.`
+                : `Delete ${user.userName || 'this guest'}? This cannot be undone.`;
+            if (!confirm(message)) return;
+            try {
+                const response = await fetch(`${baseURL}/api/${eventApi}/users/${encodeURIComponent(user.uniqueId)}?confirm=true`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                await fetchUsers(true);
+            } catch (e) {
+                alert(e.message || 'Could not delete this guest.');
+            }
+        }
+
+        async function deleteGroup(groupId) {
+            const group = guestGroups.find(item => Number(item.id) === Number(groupId));
+            const name = group ? group.name : 'this group';
+            const count = users.filter(user => Number(user.groupId) === Number(groupId)).length;
+            if (count > 0) {
+                alert(`${name} still has ${count} guest${count === 1 ? '' : 's'}. Move or delete them first.`);
+                return;
+            }
+            if (!confirm(`Delete the group "${name}"? Guests are not removed, and an empty group is the only one that can be deleted.`)) return;
+            try {
+                const response = await fetch(`${baseURL}/api/${eventApi}/groups/${encodeURIComponent(groupId)}`, {
+                    method: 'DELETE'
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                await fetchUsers(true);
+            } catch (e) {
+                alert(e.message || 'Could not delete this group.');
+            }
+        }
+
+        async function downloadGroupZip(groupId, kind) {
+            const members = users.filter(user => Number(user.groupId) === Number(groupId));
+            if (!members.length) {
+                alert('This group has no guests.');
+                return;
+            }
+            const uniqueIds = members.map(user => user.uniqueId).filter(Boolean);
+            if (!uniqueIds.length) {
+                alert('This group has no guests.');
+                return;
+            }
+            const emails = members.map(user => (user.emailId || '').trim()).filter(Boolean).join('\n');
+            return downloadBulkZip(kind, { groupId: Number(groupId), uniqueIds, emails });
+        }
+
+        async function downloadBulkZip(kind, emailsOverride) {
+            const byGroup = !!(emailsOverride && typeof emailsOverride === 'object' && !Array.isArray(emailsOverride));
+            const emails = byGroup ? '' : (emailsOverride != null ? String(emailsOverride) : getBulkDownloadEmailsText()).trim();
+            const badgeBulk = kind === 'qr' || kind === 'qr-pdf';
+            const excellenceAll = eventApi === 'CapitalMarketConversation';
+            let everyoneIds = null;
+            if (!emails && !byGroup && (badgeBulk || excellenceAll)) {
+                everyoneIds = users
+                    .filter(user => user.uniqueId && !isTestGroupGuest(user))
+                    .map(user => user.uniqueId);
+                if (!everyoneIds.length) {
+                    setBulkDownloadStatus('No guests to download. Guests in a Test group are left out.', 'error');
+                    return;
+                }
+            } else if (!emails && !byGroup) {
+                setBulkDownloadStatus('Paste at least one email address.', 'error');
+                return;
+            }
+
+            const isPdf = kind === 'pdf';
+            const isQrPdf = kind === 'qr-pdf';
+            const endpoint = isPdf ?
+                `${baseURL}/api/${eventApi}/bulk-download-pdf` :
+                `${baseURL}/api/${eventApi}/bulk-download-qr`;
+            const btn = byGroup ? null : document.getElementById(isPdf ? 'btnBulkPdfZip' : (isQrPdf ? 'btnBulkQrPdfZip' : 'btnBulkQrZip'));
+            const label = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Preparing ZIP…';
+            }
+            setBulkDownloadStatus(isPdf ? 'Generating PDFs… this can take a minute.' : (isQrPdf ? 'Building E-Badge PDFs…' : 'Generating E-Badges…'), '');
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/zip, application/json'
+                    },
+                    body: JSON.stringify(byGroup ? {
+                        groupId: emailsOverride.groupId,
+                        uniqueIds: emailsOverride.uniqueIds || [],
+                        emails: emailsOverride.emails || ''
+                    } : (everyoneIds ? {
+                        uniqueIds: everyoneIds,
+                        emails: ''
+                    } : { emails }))
+                });
+
+                if (!res.ok) {
+                    let msg = `${res.status} ${res.statusText}`;
+                    try {
+                        const text = await res.text();
+                        if (text) {
+                            try {
+                                const body = JSON.parse(text);
+                                msg = (typeof body === 'string' ? body : (body.message || body.Message || body.title)) || text;
+                            } catch (e) {
+                                msg = text;
+                            }
+                        }
+                    } catch (e) {}
+                    throw new Error(msg);
+                }
+
+                const blob = await res.blob();
+                const day = new Date().toISOString().slice(0, 10);
+                let filename = eventApi === 'CapitalMarketConversation'
+                    ? (isPdf ?
+                        'Saudi Aramco Excellence Awards 2025-2026 - Invite PDFs.zip' :
+                        (isQrPdf ?
+                            'Saudi Aramco Excellence Awards 2025-2026 - E-Badge PDFs.zip' :
+                            'Saudi Aramco Excellence Awards 2025-2026 - E-Badges.zip'))
+                    : (isPdf ?
+                        `azm-invite-pdfs_${day}.zip` :
+                        (isQrPdf ?
+                            `azm-ebadge-pdfs_${day}.zip` :
+                            `azm-qr-cards_${day}.zip`));
+                let outBlob = blob;
+                if (everyoneIds && eventApi === 'CapitalMarketConversation') {
+                    setBulkDownloadStatus('Sorting files into group folders…', '');
+                    outBlob = await zipIntoGroupFolders(blob, everyoneIds, isQrPdf);
+                } else if (isQrPdf) {
+                    setBulkDownloadStatus('Building E-Badge PDFs…', '');
+                    outBlob = await imageZipToPdfZip(blob);
+                } else if (!isPdf) {
+                    outBlob = await renameBadgeImageZip(blob);
+                } else if (eventApi === 'CapitalMarketConversation') {
+                    outBlob = await renameInvitePdfZip(blob);
+                } else {
+                    const disposition = res.headers.get('Content-Disposition') || '';
+                    const match = /filename\*?=(?:UTF-8''|")?([^\";]+)/i.exec(disposition);
+                    if (match && match[1]) {
+                        filename = decodeURIComponent(match[1].replace(/"/g, '').trim());
+                    }
+                }
+
+                const objectUrl = URL.createObjectURL(outBlob);
+                const a = document.createElement('a');
+                a.href = objectUrl;
+                a.download = filename;
+                a.rel = 'noopener';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+                setBulkDownloadStatus(`Downloaded ${filename}`, 'ok');
+            } catch (e) {
+                setBulkDownloadStatus(`Download failed: ${e.message}`, 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = label;
+                }
+            }
+        }
+
+        function downloadBulkPdfZip() {
+            return downloadBulkZip('pdf');
+        }
+
+        function downloadBulkQrZip() {
+            return downloadBulkZip('qr');
+        }
+
+        function downloadBulkQrPdfZip() {
+            return downloadBulkZip('qr-pdf');
+        }
+
+        function crc32(bytes) {
+            if (!crc32.table) {
+                const table = new Uint32Array(256);
+                for (let n = 0; n < 256; n++) {
+                    let c = n;
+                    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                    table[n] = c >>> 0;
+                }
+                crc32.table = table;
+            }
+            let crc = 0xffffffff;
+            for (let i = 0; i < bytes.length; i++) crc = crc32.table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+            return (crc ^ 0xffffffff) >>> 0;
+        }
+
+        function zipStored(files) {
+            const enc = new TextEncoder();
+            const parts = [];
+            const central = [];
+            let offset = 0;
+            const push = (bytes) => {
+                parts.push(bytes);
+                offset += bytes.length;
+            };
+            const u16 = (n) => {
+                const bytes = new Uint8Array(2);
+                new DataView(bytes.buffer).setUint16(0, n, true);
+                return bytes;
+            };
+            const u32 = (n) => {
+                const bytes = new Uint8Array(4);
+                new DataView(bytes.buffer).setUint32(0, n, true);
+                return bytes;
+            };
+            files.forEach(file => {
+                const nameBytes = enc.encode(file.name);
+                const crc = crc32(file.data);
+                const localStart = offset;
+                push(new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
+                push(u16(20));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u32(crc));
+                push(u32(file.data.length));
+                push(u32(file.data.length));
+                push(u16(nameBytes.length));
+                push(u16(0));
+                push(nameBytes);
+                push(file.data);
+                central.push({ nameBytes, crc, size: file.data.length, localStart });
+            });
+            const centralStart = offset;
+            central.forEach(entry => {
+                push(new Uint8Array([0x50, 0x4b, 0x01, 0x02]));
+                push(u16(20));
+                push(u16(20));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u32(entry.crc));
+                push(u32(entry.size));
+                push(u32(entry.size));
+                push(u16(entry.nameBytes.length));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u16(0));
+                push(u32(0));
+                push(u32(entry.localStart));
+                push(entry.nameBytes);
+            });
+            const centralSize = offset - centralStart;
+            push(new Uint8Array([0x50, 0x4b, 0x05, 0x06]));
+            push(u16(0));
+            push(u16(0));
+            push(u16(central.length));
+            push(u16(central.length));
+            push(u32(centralSize));
+            push(u32(centralStart));
+            push(u16(0));
+            return new Blob([concatBytes(parts)], { type: 'application/zip' });
+        }
+
+        async function inflateRaw(bytes) {
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            return new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+
+        async function readZipEntries(bytes) {
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            let eocd = -1;
+            const scanFrom = Math.max(0, bytes.length - 22 - 65536);
+            for (let i = bytes.length - 22; i >= scanFrom; i--) {
+                if (view.getUint32(i, true) === 0x06054b50) {
+                    eocd = i;
+                    break;
+                }
+            }
+            if (eocd < 0) throw new Error('The E-Badge download was not a ZIP file.');
+            const count = view.getUint16(eocd + 10, true);
+            let ptr = view.getUint32(eocd + 16, true);
+            const files = [];
+            for (let n = 0; n < count; n++) {
+                if (view.getUint32(ptr, true) !== 0x02014b50) break;
+                const method = view.getUint16(ptr + 10, true);
+                const compSize = view.getUint32(ptr + 20, true);
+                const nameLen = view.getUint16(ptr + 28, true);
+                const extraLen = view.getUint16(ptr + 30, true);
+                const commentLen = view.getUint16(ptr + 32, true);
+                const localOff = view.getUint32(ptr + 42, true);
+                const name = new TextDecoder().decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+                const localNameLen = view.getUint16(localOff + 26, true);
+                const localExtraLen = view.getUint16(localOff + 28, true);
+                const dataOff = localOff + 30 + localNameLen + localExtraLen;
+                const compressed = bytes.subarray(dataOff, dataOff + compSize);
+                const data = method === 0 ? compressed : (method === 8 ? await inflateRaw(compressed) : null);
+                if (!data) throw new Error('This ZIP uses a compression type the page cannot read.');
+                files.push({ name, data });
+                ptr += 46 + nameLen + extraLen + commentLen;
+            }
+            return files;
+        }
+
+        async function imageZipToPdfZip(zipBlob) {
+            const files = await readZipEntries(new Uint8Array(await zipBlob.arrayBuffer()));
+            const images = files.filter(file => /\.(jpe?g|png)$/i.test(file.name));
+            if (!images.length) throw new Error('The E-Badge download did not contain any images.');
+            const pdfs = [];
+            const usedNames = new Set();
+            for (let index = 0; index < images.length; index++) {
+                const image = images[index];
+                const type = /\.png$/i.test(image.name) ? 'image/png' : 'image/jpeg';
+                const converted = await imageBlobToJpeg(new Blob([image.data], { type }), 1206);
+                const pdf = jpegBadgeToPdfBlob(converted.bytes, converted.width, converted.height);
+                pdfs.push({
+                    name: uniqueDownloadName(usedNames, ebadgePdfFileName(badgeNameFromZipEntry(image.name))),
+                    data: new Uint8Array(await pdf.arrayBuffer())
+                });
+            }
+            return zipStored(pdfs);
+        }
+
+        function concatBytes(parts) {
+            const total = parts.reduce((sum, part) => sum + part.length, 0);
+            const out = new Uint8Array(total);
+            let offset = 0;
+            parts.forEach(part => {
+                out.set(part, offset);
+                offset += part.length;
+            });
+            return out;
+        }
+
+        function jpegBadgeToPdfBlob(jpegBytes, pixelWidth, pixelHeight) {
+            const pageW = 402;
+            const pageH = Math.max(1, Math.round(pageW * pixelHeight / Math.max(1, pixelWidth)));
+            const enc = new TextEncoder();
+            const chunks = [];
+            const offsets = [0];
+            const lengthNow = () => chunks.reduce((sum, part) => sum + part.length, 0);
+            const addText = (text) => chunks.push(enc.encode(text));
+            addText('%PDF-1.4\n');
+            offsets.push(lengthNow());
+            addText('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+            offsets.push(lengthNow());
+            addText('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+            offsets.push(lengthNow());
+            addText(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>\nendobj\n`);
+            const content = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im1 Do\nQ\n`;
+            offsets.push(lengthNow());
+            addText(`4 0 obj\n<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+            offsets.push(lengthNow());
+            addText(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+            chunks.push(jpegBytes);
+            addText('\nendstream\nendobj\n');
+            const xrefAt = lengthNow();
+            let xref = 'xref\n0 6\n0000000000 65535 f \n';
+            for (let index = 1; index <= 5; index++) {
+                xref += `${String(offsets[index]).padStart(10, '0')} 00000 n \n`;
+            }
+            addText(xref);
+            addText(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
+            return new Blob([concatBytes(chunks)], { type: 'application/pdf' });
+        }
+
+        async function imageBlobToJpeg(blob, maxWidth) {
+            const bitmap = await createImageBitmap(blob);
+            let width = bitmap.width;
+            let height = bitmap.height;
+            const limit = Number(maxWidth) || 0;
+            const type = (blob.type || '').toLowerCase();
+            if ((!limit || width <= limit) && (type.indexOf('jpeg') !== -1 || type.indexOf('jpg') !== -1)) {
+                bitmap.close();
+                return { bytes: new Uint8Array(await blob.arrayBuffer()), width, height };
+            }
+            if (limit && width > limit) {
+                height = Math.max(1, Math.round(height * (limit / width)));
+                width = limit;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, width, height);
+            bitmap.close();
+            const jpegBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+            if (!jpegBlob) throw new Error('Could not build the E-Badge PDF.');
+            return { bytes: new Uint8Array(await jpegBlob.arrayBuffer()), width, height };
+        }
+
+        function ebadgePdfFileName(name, uniqueId) {
+            return `${badgeFileStem(name, uniqueId)}.pdf`;
+        }
+
+        async function zipIntoGroupFolders(zipBlob, includedIds, convertImagesToPdf) {
+            const files = await readZipEntries(new Uint8Array(await zipBlob.arrayBuffer()));
+            const remaining = (includedIds || []).map(id => guestById(id)).filter(Boolean);
+            const used = new Set();
+            const packed = [];
+            for (const file of files) {
+                if (!file.name || file.name.endsWith('/')) continue;
+                const guestName = badgeNameFromZipEntry(file.name);
+                const user = takeGuestForZipName(remaining, guestName);
+                const folder = user ? groupLabelForUser(user) : 'Ungrouped';
+                const fileGuest = safeDownloadPart(user && user.userName, guestName);
+                let data = file.data;
+                let ext = (file.name.match(/\.(jpe?g|png|pdf)$/i) || ['.pdf'])[0];
+                if (convertImagesToPdf && /\.(jpe?g|png)$/i.test(file.name)) {
+                    const type = /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
+                    const converted = await imageBlobToJpeg(new Blob([file.data], { type }), 1206);
+                    const pdf = jpegBadgeToPdfBlob(converted.bytes, converted.width, converted.height);
+                    data = new Uint8Array(await pdf.arrayBuffer());
+                    ext = '.pdf';
+                }
+                packed.push({
+                    name: uniqueDownloadName(used, `${folder}/${fileGuest || 'Guest'}${ext.toLowerCase()}`),
+                    data
+                });
+            }
+            if (!packed.length) throw new Error('The download did not contain any files.');
+            return zipStored(packed);
+        }
+
+        async function renameInvitePdfZip(zipBlob) {
+            const files = await readZipEntries(new Uint8Array(await zipBlob.arrayBuffer()));
+            const pdfs = files.filter(file => /\.pdf$/i.test(file.name));
+            if (!pdfs.length) return zipBlob;
+            const used = new Set();
+            return zipStored(pdfs.map(file => ({
+                name: uniqueDownloadName(used, `${badgeFileStem(badgeNameFromZipEntry(file.name))}.pdf`),
+                data: file.data
+            })));
+        }
+
+        async function renameBadgeImageZip(zipBlob) {
+            const files = await readZipEntries(new Uint8Array(await zipBlob.arrayBuffer()));
+            const images = files.filter(file => /\.(jpe?g|png)$/i.test(file.name));
+            if (!images.length) return zipBlob;
+            const used = new Set();
+            return zipStored(images.map(image => ({
+                name: uniqueDownloadName(used, inviteCardFileName(badgeNameFromZipEntry(image.name))),
+                data: image.data
+            })));
+        }
+
+        function isTestGroupGuest(user) {
+            const group = guestGroups.find(item => Number(item.id) === Number(user.groupId));
+            const name = (user.groupName || (group && group.name) || '').toString();
+            return name.toLowerCase().includes('test');
+        }
+
+        async function downloadQrPdf(src, name, uniqueId) {
+            if (!src) return;
+            const filename = ebadgePdfFileName(name, uniqueId);
+            const href = src.indexOf('data:') === 0 || src.indexOf('http') === 0 ?
+                src :
+                ('data:image/png;base64,' + src);
+            try {
+                const res = await fetch(href, { mode: 'cors', cache: 'no-store' });
+                if (!res.ok) throw new Error('E-Badge download failed');
+                const image = await imageBlobToJpeg(await res.blob());
+                const pdf = jpegBadgeToPdfBlob(image.bytes, image.width, image.height);
+                const objectUrl = URL.createObjectURL(pdf);
+                const a = document.createElement('a');
+                a.href = objectUrl;
+                a.download = filename;
+                a.rel = 'noopener';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+            } catch (err) {
+                console.error(err);
+                alert('Could not download the E-Badge PDF. Please try again.');
+            }
+        }
+
+        async function downloadQR(src, name, uniqueId) {
+            if (!src) return;
+            const filename = inviteCardFileName(name, uniqueId);
+            const href = src.indexOf('data:') === 0 || src.indexOf('http') === 0 ?
+                src :
+                ('data:image/png;base64,' + src);
+
+            const fallbackDownload = (blob) => {
+                const objectUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objectUrl;
+                a.download = filename;
+                a.rel = 'noopener';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+            };
+
+            const isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            try {
+                const res = await fetch(href, {
+                    mode: 'cors',
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error('QR download failed');
+                const blob = await res.blob();
+                if (isPhone) {
+                    const file = new File([blob], filename, {
+                        type: blob.type || 'image/jpeg'
+                    });
+                    if (navigator.canShare && navigator.canShare({
+                            files: [file]
+                        })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: filename
+                            });
+                            return;
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') return;
+                        }
+                    }
+                }
+                fallbackDownload(blob);
+            } catch (err) {
+                console.error(err);
+                alert('Could not download the E-Badge. Please try again.');
+            }
         }
 
         async function addUser() {
             const fullName = document.getElementById("fullNameInput").value.trim();
             const company = (document.getElementById("companyInput").value || '').trim();
             const emailId = document.getElementById("emailInput").value.trim();
+            const phoneNumber = (document.getElementById("phoneInput").value || '').trim();
             const position = (document.getElementById("positionInput").value || '').trim();
-            const userType = document.getElementById("userTypeSelect").value;
+            const inviteType = eventApi === "CapitalMarketConversation"
+                ? ((document.getElementById("inviteTypeInput") || {}).value || "General")
+                : "General";
+            const groupId = selectedGroupId();
 
             if (!fullName) {
                 alert("Enter name");
@@ -2430,9 +4638,13 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                 alert("Enter email ID");
                 return;
             }
+            if (!groupId) {
+                alert("Choose a group. Every guest must belong to one group.");
+                return;
+            }
 
             try {
-                const response = await fetch(`${baseURL}/api/Users/create-user`, {
+                const response = await fetch(`${baseURL}/api/${eventApi}/create-user`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -2440,9 +4652,11 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     body: JSON.stringify({
                         fullName: fullName,
                         emailId: emailId,
-                        userType: userType,
+                        phoneNumber: phoneNumber,
+                        userType: inviteType === "Awardee" ? "Awardee" : "General",
                         company: company,
-                        position: position
+                        position: position,
+                        groupId: groupId
                     })
                 });
                 if (!response.ok) {
@@ -2453,10 +4667,12 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     } catch (e) {}
                     throw new Error(errorMsg);
                 }
+
                 alert(`User "${fullName}" added successfully!`);
                 document.getElementById("fullNameInput").value = '';
                 document.getElementById("companyInput").value = '';
                 document.getElementById("emailInput").value = '';
+                document.getElementById("phoneInput").value = '';
                 document.getElementById("positionInput").value = '';
                 fetchUsers();
             } catch (e) {
@@ -2465,11 +4681,13 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
         }
 
         function getExportTierSortOrder(user) {
-            const tier = resolveUserTier(user.inviteType);
-            if (tier === 'tier2') return 0;
-            if (tier === 'tier3') return 1;
-            if (tier === 'tier1') return 2;
-            return 3;
+            const type = resolveUserType(user.inviteType);
+            if (type === 'VVIP') return 0;
+            if (type === 'VIP') return 1;
+            if (type === 'VIP-EN') return 2;
+            if (type === 'Media') return 3;
+            if (type === 'General') return 4;
+            return 5;
         }
 
         function getExportStatusLabel(user) {
@@ -2568,16 +4786,65 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             };
         }
 
-        function buildGuestExportWorkbook(list) {
-            const headers = ['Username', 'EmailId', 'Company', 'Position', 'Status', 'InviteSend'];
-            const rows = sortUsersForExport(list).map(user => [
+        function guestBadgePageUrl(user) {
+            const id = (user && user.uniqueId || '').toString().trim();
+            if (!id || eventApi !== "CapitalMarketConversation") return '';
+            return `${publicSiteUrl}/ebadge.html?id=${encodeURIComponent(id)}`;
+        }
+
+        function guestExportCells(user, includeExcellence) {
+            const row = [
                 (user.userName || '').toString().trim(),
                 (user.emailId || '').toString().trim(),
+                (user.phoneNumber || '').toString().trim(),
                 (user.company || '').toString().trim(),
                 (user.position || '').toString().trim(),
                 getExportStatusLabel(user),
-                isInviteMailAlreadySent(user) ? 'Yes' : 'No'
-            ]);
+                formatTimelineValue(getEmailSentAtMs(user)),
+                formatTimelineValue(getStatusChangedAtMs(user)),
+                isInviteMailAlreadySent(user) ? 'Yes' : 'No',
+                user.inviteSmsSend ? 'Yes' : 'No'
+            ];
+            if (includeExcellence) {
+                row.push(getUserTypeLabel(user.inviteType));
+                row.push(user.seatCode ? displayForStoredSeat(user.seatCode) : '');
+                row.push(normalizeStatus(user.status) === 'declined' ? formatDeclineReason(user) : '');
+                row.push((user.emailInviteLink || user.urlLink || '').toString().trim());
+                row.push(guestBadgePageUrl(user));
+            }
+            return row;
+        }
+
+        function buildGroupedGuestSheet(list, includeExcellence) {
+            const headers = ['Username', 'EmailId', 'PhoneNumber', 'Company', 'Position', 'Status', 'EmailSentAt', 'StatusChangedAt', 'InviteSend', 'InviteSmsSend'];
+            if (includeExcellence) headers.push('Invite type', 'Seat', 'Decline reason', 'Invite URL', 'Badge URL');
+            const sorted = sortUsersForExport(list);
+            const titleSheetRows = new Set();
+            let rows;
+            if (includeExcellence) {
+                rows = [];
+                const seen = new Set();
+                const sections = [];
+                guestGroups.forEach(group => {
+                    const members = sortUsersForExport(list.filter(user => Number(user.groupId) === Number(group.id)));
+                    members.forEach(user => seen.add(user.uniqueId));
+                    if (members.length) sections.push({
+                        title: (group.name || 'Group').toString().trim() || 'Group',
+                        users: members
+                    });
+                });
+                const loose = sortUsersForExport(list.filter(user => !seen.has(user.uniqueId)));
+                if (loose.length) sections.push({ title: 'Ungrouped', users: loose });
+                sections.forEach(section => {
+                    titleSheetRows.add(rows.length + 1);
+                    const title = new Array(headers.length).fill('');
+                    title[0] = section.title;
+                    rows.push(title);
+                    section.users.forEach(user => rows.push(guestExportCells(user, true)));
+                });
+            } else {
+                rows = sorted.map(user => guestExportCells(user, false));
+            }
 
             const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
             const range = XLSX.utils.decode_range(ws['!ref']);
@@ -2621,8 +4888,8 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                         r: r,
                         c: c
                     });
-                    if (!ws[addr]) continue;
-                    if (c === 4) {
+                    if (!ws[addr] || titleSheetRows.has(r)) continue;
+                    if (c === 5) {
                         ws[addr].s = getExportStatusXlsxStyle(ws[addr].v);
                     } else {
                         ws[addr].s = cellStyle;
@@ -2637,6 +4904,9 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     wch: 32
                 },
                 {
+                    wch: 18
+                },
+                {
                     wch: 24
                 },
                 {
@@ -2646,13 +4916,109 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                     wch: 14
                 },
                 {
+                    wch: 22
+                },
+                {
+                    wch: 22
+                },
+                {
                     wch: 12
+                },
+                {
+                    wch: 14
                 }
             ];
+            if (includeExcellence) {
+                if (titleSheetRows.size) {
+                    ws['!merges'] = [...titleSheetRows].map(r => ({
+                        s: { r: r, c: 0 },
+                        e: { r: r, c: headers.length - 1 }
+                    }));
+                }
+                const titleStyle = {
+                    fill: { patternType: 'solid', fgColor: { rgb: '0A3A5C' } },
+                    font: { bold: true, sz: 14, color: { rgb: 'FFFFFF' } },
+                    alignment: { horizontal: 'left', vertical: 'center' }
+                };
+                titleSheetRows.forEach(r => {
+                    const addr = XLSX.utils.encode_cell({ r: r, c: 0 });
+                    if (ws[addr]) ws[addr].s = titleStyle;
+                    if (!ws['!rows']) ws['!rows'] = [];
+                    ws['!rows'][r] = { hpt: 24 };
+                });
+                ws['!cols'].push({ wch: 14 }, { wch: 14 }, { wch: 42 }, { wch: 72 }, { wch: 72 });
+                const inviteCol = headers.indexOf('Invite URL');
+                const badgeCol = headers.indexOf('Badge URL');
+                [inviteCol, badgeCol].forEach(col => {
+                    if (col < 0) return;
+                    for (let r = 1; r <= range.e.r; r++) {
+                        const addr = XLSX.utils.encode_cell({ r: r, c: col });
+                        const cell = ws[addr];
+                        if (!cell || !cell.v) continue;
+                        cell.l = { Target: String(cell.v) };
+                        cell.s = {
+                            font: { color: { rgb: '0563C1' }, underline: true },
+                            alignment: { vertical: 'center' },
+                            border: xlsxBorder('DDDDDD')
+                        };
+                    }
+                });
+            }
 
+            return ws;
+        }
+
+        function buildGuestExportWorkbook(list) {
+            const includeExcellence = eventApi === "CapitalMarketConversation";
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Guests');
+            XLSX.utils.book_append_sheet(wb, buildGroupedGuestSheet(list, includeExcellence), 'Guests');
+            if (includeExcellence) {
+                const guests = list.filter(user => resolveUserType(user.inviteType) !== 'Awardee');
+                const awardees = list.filter(user => resolveUserType(user.inviteType) === 'Awardee');
+                XLSX.utils.book_append_sheet(wb, buildGroupedGuestSheet(guests, true), 'Guest');
+                XLSX.utils.book_append_sheet(wb, buildGroupedGuestSheet(awardees, true), 'Awardee');
+                XLSX.utils.book_append_sheet(wb, buildDeclineSheet(sortUsersForExport(list)), 'Declines');
+            } else {
+                XLSX.utils.book_append_sheet(wb, buildDeclineSheet(sortUsersForExport(list)), 'Declines');
+            }
             return wb;
+        }
+
+        function buildDeclineSheet(list) {
+            const headers = ['Username', 'EmailId', 'PhoneNumber', 'Company', 'Position', 'Decline reason', 'StatusChangedAt'];
+            const declined = list.filter(user => normalizeStatus(user.status) === 'declined');
+            const rows = declined.map(user => [
+                (user.userName || '').toString().trim(),
+                (user.emailId || '').toString().trim(),
+                (user.phoneNumber || '').toString().trim(),
+                (user.company || '').toString().trim(),
+                (user.position || '').toString().trim(),
+                formatDeclineReason(user),
+                formatTimelineValue(getStatusChangedAtMs(user))
+            ]);
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+            ws['!cols'] = [{
+                wch: 28
+            }, {
+                wch: 32
+            }, {
+                wch: 18
+            }, {
+                wch: 24
+            }, {
+                wch: 24
+            }, {
+                wch: 42
+            }, {
+                wch: 22
+            }];
+            return ws;
+        }
+
+        function exportEventFileName() {
+            const fromUrl = (new URLSearchParams(location.search).get('eventname') || '').trim();
+            const raw = fromUrl || (eventApi === 'CapitalMarketConversation' ? 'excellenceAwards' : 'azm');
+            return raw.replace(/[^\w\-]+/g, '') || 'event';
         }
 
         function exportCSV() {
@@ -2667,21 +5033,96 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
                 }
 
                 const wb = buildGuestExportWorkbook(users);
-                XLSX.writeFile(wb, `azm_guests_export_${new Date().toISOString().split('T')[0]}.xlsx`);
+                XLSX.writeFile(wb, `${exportEventFileName()}_guests_export_${new Date().toISOString().split('T')[0]}.xlsx`);
             } catch (e) {
                 alert(`Error exporting Excel: ${e.message}`);
             }
         }
 
+        function exportGroupRsvp(groupId) {
+            try {
+                const group = guestGroups.find(item => Number(item.id) === Number(groupId));
+                const members = users.filter(user => Number(user.groupId) === Number(groupId));
+                if (!members.length) {
+                    alert('This group has no guests to export.');
+                    return;
+                }
+                if (typeof XLSX === 'undefined' || !XLSX.writeFile) {
+                    throw new Error('Excel library not loaded.');
+                }
+                const wb = buildGuestExportWorkbook(members);
+                const safeName = String(group && group.name ? group.name : 'group')
+                    .replace(/[^\w\-]+/g, '-')
+                    .replace(/^-+|-+$/g, '') || 'group';
+                XLSX.writeFile(wb, `${exportEventFileName()}_rsvp_${safeName}_${new Date().toISOString().split('T')[0]}.xlsx`);
+            } catch (e) {
+                alert(`Error exporting RSVP report: ${e.message}`);
+            }
+        }
+
         // ── Auto-refresh logic ──────────────────────────
         let lastDataHash = '';
-        let refreshInterval = null;
         let countdown = 120;
         let countdownTimer = null;
+        let usersFetchInFlight = false;
         const REFRESH_SECONDS = 120;
 
         function hashData(data) {
             return JSON.stringify(data);
+        }
+
+        function getViewerTimeZone() {
+            try {
+                return Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
+            } catch (e) {
+                return 'local';
+            }
+        }
+
+        function getViewerTimeZoneLabel() {
+            const zone = getViewerTimeZone();
+            try {
+                const parts = new Intl.DateTimeFormat(undefined, {
+                    timeZoneName: 'shortOffset'
+                }).formatToParts(new Date());
+                const offset = (parts.find(p => p.type === 'timeZoneName') || {}).value || '';
+                return offset ? `${zone} · ${offset}` : zone;
+            } catch (e) {
+                return zone;
+            }
+        }
+
+        function formatViewerTime(value) {
+            if (!value) return '';
+            const raw = String(value).trim();
+            const iso = /Z$|[+-]\d{2}:\d{2}$/.test(raw) ? raw : raw.replace(' ', 'T') + 'Z';
+            const date = new Date(iso);
+            if (Number.isNaN(date.getTime())) return raw;
+            const options = {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true,
+                timeZoneName: 'shortOffset'
+            };
+            try {
+                return date.toLocaleString(undefined, options);
+            } catch (e) {
+                options.timeZoneName = 'short';
+                return date.toLocaleString(undefined, options);
+            }
+        }
+
+        function mapCheckInTimes(checkIns) {
+            if (!Array.isArray(checkIns) || !checkIns.length) return {};
+            const stamps = checkIns
+                .map(item => item && (item.checkedInOn || item.CheckedInOn))
+                .filter(Boolean);
+            return stamps.length ? {
+                Entry: stamps
+            } : {};
         }
 
         function updateLastUpdatedLabel() {
@@ -2698,13 +5139,91 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             updateLastUpdatedLabel();
             countdownTimer = setInterval(() => {
                 countdown--;
-                if (countdown <= 0) countdown = REFRESH_SECONDS;
+                if (countdown <= 0) {
+                    clearInterval(countdownTimer);
+                    countdownTimer = null;
+                    countdown = REFRESH_SECONDS;
+                    updateLastUpdatedLabel();
+                    fetchUsers(true);
+                    return;
+                }
                 updateLastUpdatedLabel();
             }, 1000);
         }
 
+        let seatLabels = {};
+        let seatLabelsReady = null;
+
+        function displayForStoredSeat(code) {
+            const key = String(code || '').trim().toUpperCase();
+            if (!key) return '';
+            return seatLabels[key] || String(code).trim();
+        }
+
+        function rowFaceCode(value) {
+            const text = String(value || '').trim();
+            const match = /-\s*([A-Z]+\d+)$/i.exec(text);
+            return match ? match[1].toUpperCase() : text;
+        }
+
+        function indexSeatPlan(doc) {
+            seatLabels = {};
+            if (!doc || !doc.layouts || !doc.layouts.length) return;
+            let layout = doc.layouts[0];
+            for (let i = 0; i < doc.layouts.length; i++) {
+                if (doc.layouts[i].id === doc.activeLayoutId) layout = doc.layouts[i];
+            }
+            const objects = layout.objects || [];
+            const tables = {};
+            const byTable = {};
+            objects.forEach(obj => {
+                if (obj.type === 'table') tables[obj.id] = obj;
+                if (obj.type === 'chair' && obj.tableId) {
+                    if (!byTable[obj.tableId]) byTable[obj.tableId] = [];
+                    byTable[obj.tableId].push(obj);
+                }
+            });
+            Object.keys(byTable).forEach(tableId => {
+                const chairs = byTable[tableId].sort((a, b) => (a.slot || 0) - (b.slot || 0));
+                const table = tables[tableId];
+                const number = table ? parseInt(table.tableNo, 10) : 0;
+                const tableText = number ? ('Table ' + number) : ((table && table.label) || 'Table');
+                chairs.forEach((chair, index) => {
+                    const stored = String(chair.seatNumber || '').trim().toUpperCase();
+                    if (!stored) return;
+                    if (table && table.shape === 'rows') {
+                        seatLabels[stored] = rowFaceCode(chair.seatNumber);
+                        return;
+                    }
+                    seatLabels[stored] = tableText + ' - C-' + String(index + 1).padStart(3, '0');
+                });
+            });
+        }
+
+        function loadSeatPlan(force) {
+            if (force) seatLabelsReady = null;
+            if (seatLabelsReady) return seatLabelsReady;
+            const request = fetch(`${baseURL}/api/${eventApi}/seats/map`, {
+                cache: 'no-store'
+            }).then(res => res.ok ? res.text() : '').then(svgText => {
+                if (!svgText || svgText.indexOf('<svg') === -1) return;
+                const xml = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+                const meta = xml.querySelector("[id='azm-seat-layout']");
+                if (!meta || !meta.textContent) return;
+                const data = JSON.parse(meta.textContent);
+                if (data && data.version === 2) indexSeatPlan(data);
+            }).then(() => {
+                if (users.length) applyFilters();
+            }).catch(() => {
+                if (seatLabelsReady === request) seatLabelsReady = null;
+            });
+            seatLabelsReady = request;
+            return request;
+        }
+
         async function fetchUsers(silent = false) {
-            if (silent && emailQueueActive) return;
+            if (usersFetchInFlight) return;
+            usersFetchInFlight = true;
 
             const badge = document.getElementById('liveBadge');
             const icon = document.getElementById('refreshIcon');
@@ -2718,66 +5237,116 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             }
 
             try {
-                const response = await fetch(`${baseURL}/api/Users/users`);
+                const [response, groupsResponse] = await Promise.all([
+                    fetch(`${baseURL}/api/${eventApi}/users`),
+                    fetch(`${baseURL}/api/${eventApi}/groups`)
+                ]);
                 if (!response.ok) throw new Error("Failed to fetch");
                 const data = (await response.json()) || [];
+                const groupData = groupsResponse.ok ? ((await groupsResponse.json()) || []) : [];
+                guestGroups = groupData.map(group => ({
+                    id: group.id || group.Id,
+                    name: group.name || group.Name || '',
+                    memberName: group.memberName || group.MemberName || '',
+                    eventDate: (group.eventDate || group.EventDate || '').toString().slice(0, 10),
+                    guestCount: Number(group.guestCount || group.GuestCount || 0)
+                }));
 
                 const mappedData = data.map(u => {
-                    const tier = resolveUserTier(u.userType);
                     const encodedName = encodeURIComponent(u.fullName || '');
-                    const encodedUserType = encodeURIComponent(getUserTypeLabel(u.userType));
                     const hashKey = u.hashKey || '';
                     const uniqueId = u.uniqueId || '';
-                    const rsvpUrl = `https://azm-edu-invitation.com/azm/${tier}/main-${tier}.html?name=${encodedName}&hashkey=${encodeURIComponent(hashKey)}&uniqueId=${encodeURIComponent(uniqueId)}`;
-                    const emailInviteUrl = `https://azm-edu-invitation.com/azm/viewInvitation.html?GuestName=${encodedName}&InvitationLink=${encodeURIComponent(rsvpUrl)}&uniqueId=${encodeURIComponent(uniqueId)}&UserType=${encodedUserType}`;
+                    const encodedPosition = encodeURIComponent((u.position || '').toString().trim());
+                    const storedType = resolveUserType(u.userType || u.UserType);
+                    const emailInviteUrl = `${publicSiteUrl}/emailInvite.html?name=${encodedName}&position=${encodedPosition}&uniqueId=${encodeURIComponent(uniqueId)}${eventApi === "CapitalMarketConversation" ? "&eventname=excellenceAwards" : ""}${storedType === "Awardee" ? "&userType=Awardee" : ""}&type=${encodeURIComponent(u.userType || u.UserType || '')}`;
                     return {
                         uniqueId: uniqueId,
                         userName: u.fullName,
                         emailId: u.emailId,
-                        inviteType: getUserTypeLabel(u.userType),
+                        phoneNumber: u.phoneNumber || u.PhoneNumber || '',
+                        inviteType: storedType,
                         company: u.company || '',
                         position: u.position || '',
                         hashKey: hashKey,
                         status: normalizeStatus(u.status || 'pending'),
+                        declineReason: (u.declineReason || u.DeclineReason || '').toString().trim(),
+                        declineReasonNote: (u.declineReasonNote || u.DeclineReasonNote || '').toString().trim(),
+                        createdOn: u.createdOn || u.CreatedOn || null,
                         inviteSend: !!(u.inviteSend || u.InviteSend),
+                        inviteSmsSend: !!(u.inviteSmsSend || u.InviteSmsSend),
                         reminderCount: Number(u.reminderCount || u.ReminderCount || 0),
-                        urlLink: rsvpUrl,
+                        hasVvipHeader: !!(u.vvipBodyImagePath || u.VvipBodyImagePath || u.vvipBodyImageUrl || u.VvipBodyImageUrl),
+                        vvipBodyImageUrl: (() => {
+                            const raw = (u.vvipBodyImageUrl || u.VvipBodyImageUrl || '').toString().trim();
+                            if (!raw) return '';
+                            // Stable API URLs (/vvip-body/{id}) need a bust so Replace header shows the new image.
+                            if (/\/vvip-body\//i.test(raw)) {
+                                const sep = raw.includes('?') ? '&' : '?';
+                                return `${raw}${sep}t=${Date.now()}`;
+                            }
+                            return raw;
+                        })(),
+                        urlLink: emailInviteUrl,
                         emailInviteLink: emailInviteUrl,
-                        qrCode: null,
-                        checkInTimes: {},
+                        qrCode: u.qrCode || null,
+                        qrCodeUrl: u.qrCodeUrl || (uniqueId ? `${baseURL}/api/${eventApi}/qr/${encodeURIComponent(uniqueId)}` : ''),
+                        qrCardUrl: u.qrCardUrl || (uniqueId ? `${baseURL}/api/${eventApi}/qr-card/${encodeURIComponent(uniqueId)}` : ''),
+                        seatCode: u.seatCode || u.SeatCode || '',
+                        groupId: u.groupId || u.GroupId || null,
+                        groupName: u.groupName || u.GroupName || '',
+                        groupMemberName: u.groupMemberName || u.GroupMemberName || '',
+                        groupEventDate: (u.groupEventDate || u.GroupEventDate || '').toString().slice(0, 10),
+                        checkInTimes: mapCheckInTimes(u.checkIns || u.CheckIns),
+                        activities: (u.activities || u.Activities || []).map(a => ({
+                            id: a.id || a.Id,
+                            action: a.action || a.Action || '',
+                            detail: a.detail || a.Detail || '',
+                            actor: a.actor || a.Actor || '',
+                            createdOn: a.createdOn || a.CreatedOn
+                        })),
                         additionalGuests: []
                     };
                 });
 
                 const newHash = hashData(mappedData);
-                if (newHash !== lastDataHash) {
+                const groupsHash = JSON.stringify(guestGroups);
+                if (newHash !== lastDataHash || groupsHash !== lastGroupsHash) {
                     users = mappedData;
                     filteredUsers = users;
                     lastDataHash = newHash;
+                    lastGroupsHash = groupsHash;
+                    clearStaleInviteMailCache(users);
+                    fillGroupSelects();
+                    const pendingGroup = document.getElementById('guestGroupSelect')?.dataset.pendingId;
+                    if (pendingGroup) {
+                        const sel = document.getElementById('guestGroupSelect');
+                        if ([...sel.options].some(option => option.value === pendingGroup)) sel.value = pendingGroup;
+                        delete sel.dataset.pendingId;
+                    }
                     applyFilters();
                     updateStats();
-                    if (!silent) flashBadge();
+                    flashBadge();
                 }
             } catch (err) {
                 users = JSON.parse(localStorage.getItem("vipUsers")) || [];
                 filteredUsers = users;
                 applyFilters();
                 updateStats();
+            } finally {
+                if (icon) {
+                    icon.style.animation = '';
+                }
+                if (badge) badge.style.opacity = '1';
+                usersFetchInFlight = false;
+                startCountdown();
             }
-
-            if (icon) {
-                icon.style.animation = '';
-            }
-            if (badge) badge.style.opacity = '1';
-
-            startCountdown();
         }
 
         function flashBadge() {
             const badge = document.getElementById('liveBadge');
             if (!badge) return;
-            badge.style.background = 'rgba(52,201,138,0.25)';
-            badge.style.borderColor = 'rgba(52,201,138,0.5)';
+            badge.style.background = 'rgba(63,185,80,0.18)';
+            badge.style.borderColor = 'rgba(63,185,80,0.45)';
             setTimeout(() => {
                 badge.style.background = '';
                 badge.style.borderColor = '';
@@ -2785,16 +5354,74 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
         }
 
         async function manualRefresh() {
-            clearInterval(refreshInterval);
-            await fetchUsers(false);
-            startAutoRefresh();
+            await Promise.all([fetchUsers(false), loadSeatPlan(true)]);
         }
 
-        function startAutoRefresh() {
-            clearInterval(refreshInterval);
-            refreshInterval = setInterval(() => fetchUsers(true), REFRESH_SECONDS * 1000);
+        const liveStorageKey = eventApi === 'CapitalMarketConversation' ? 'cmcWentLiveOn' : 'azmWentLiveOn';
+
+        async function readWentLive() {
+            try {
+                const res = await fetch(`${baseURL}/api/${eventApi}/event-live`, { cache: 'no-store' });
+                if (res.ok) {
+                    const body = await res.json();
+                    const value = body.wentLiveOn || body.WentLiveOn || null;
+                    if (value) localStorage.setItem(liveStorageKey, value);
+                    else localStorage.removeItem(liveStorageKey);
+                    return value;
+                }
+            } catch (e) {}
+            return localStorage.getItem(liveStorageKey);
         }
 
+        function paintGoLive(value) {
+            const btn = document.getElementById('goLiveBtn');
+            if (!btn) return;
+            if (!value) {
+                btn.textContent = 'Go live';
+                btn.disabled = false;
+                btn.title = 'Check-ins after this moment are the final visitors';
+                return;
+            }
+            btn.textContent = 'Stop live';
+            btn.disabled = false;
+            btn.title = 'Live since ' + (formatViewerTime(value) || value) + '. Click to stop.';
+        }
+
+        async function refreshGoLiveButton() {
+            paintGoLive(await readWentLive());
+        }
+
+        async function goLive() {
+            const existing = await readWentLive();
+            if (existing) {
+                if (!confirm('Stop live? The check-ins page will say the event is not live until you go live again.')) return;
+                let stopped = false;
+                try {
+                    const res = await fetch(`${baseURL}/api/${eventApi}/event-live`, { method: 'DELETE' });
+                    stopped = res.ok;
+                } catch (e) {}
+                if (!stopped) {
+                    alert('Could not stop live. The API needs to be published before Stop live can turn the event off.');
+                    paintGoLive(existing);
+                    return;
+                }
+                localStorage.removeItem(liveStorageKey);
+                paintGoLive(null);
+                return;
+            }
+            if (!confirm('Mark this event live now? Only people who check in after this moment show on the check-ins page.')) return;
+            let value = null;
+            try {
+                const res = await fetch(`${baseURL}/api/${eventApi}/event-live`, { method: 'POST' });
+                if (res.ok) {
+                    const body = await res.json();
+                    value = body.wentLiveOn || body.WentLiveOn || null;
+                }
+            } catch (e) {}
+            if (!value) value = new Date().toISOString();
+            localStorage.setItem(liveStorageKey, value);
+            paintGoLive(value);
+        }
 
         function switchTab(tab) {
             document.getElementById('paneManual').style.display = tab === 'manual' ? '' : 'none';
@@ -2803,10 +5430,19 @@ Maryam Ali,maryam.ali@example.com,Deputy Governor,Saudi Aramco,Director
             document.getElementById('tabBulk').classList.toggle('active', tab === 'bulk');
         }
 
+        document.getElementById('editUserCancel').onclick = closeEditUser;
+        document.getElementById('editUserForm').onsubmit = saveEditUser;
+
         // Kick off
+        if (eventApi === "CapitalMarketConversation") {
+            document.querySelectorAll('a[href="report.html"], a[href="seats.html"], a[href="scanner.html"], a[href="checkins.html"]').forEach(link => {
+                link.href = link.getAttribute("href") + "?eventname=excellenceAwards";
+            });
+        }
         fetchUsers(false);
-        startAutoRefresh();
+        loadSeatPlan(false);
         refreshInviteQueueStatus();
+        refreshGoLiveButton();
     </script>
 </body>
 

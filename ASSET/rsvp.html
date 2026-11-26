@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="assets/css/fund.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>RSVP | azm Academy</title>
+    <script>
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            var host = (location.hostname || "").toLowerCase();
+            var eventName = (params.get("eventname") || "").trim().toLowerCase();
+            if (host === "excellenceawards2026.com" || host === "www.excellenceawards2026.com" || eventName === "excellenceawards" || params.has("cmc"))
+                document.documentElement.classList.add("is-excellence");
+        })();
+    </script>
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        :root {
+            --navy: #025d4d;
+            --gold: #d9a15b;
+            --text: #025d4d;
+            --muted: #4a5d73;
+            --white: #ffffff;
+            --page-max: 720px;
+            --logo-width: clamp(132px, 34vw, 172px);
+            --footer-inset: 0px;
+            --footer-bottom: 32px;
+            --footer-width: clamp(140px, 32vw, 220px);
+            --page-pad-x: clamp(0.85rem, 3vw, 1.5rem);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --page-pad-top: calc(var(--safe-top) + 1.75rem);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: "Fund", Tahoma, sans-serif;
+            color: var(--white);
+            background-color: #025d4d;
+            background-image: none;
+            background-repeat: no-repeat;
+            background-position: center bottom;
+            background-size: auto 100vh;
+        }
+
+        html.is-excellence,
+        html.is-excellence body {
+            background-color: #140c09;
+            background-image: url("assets/rsvp/excellenceAward-bg.jpg");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
+        }
+
+        body {
+            position: relative;
+            isolation: isolate;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: var(--page-pad-top) var(--page-pad-x) 0;
+            overflow-x: hidden;
+            /* footer sits in normal flow at bottom — never overlays content */
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            width: min(100%, var(--page-max));
+            max-width: 100%;
+            margin: 0 auto;
+            text-align: center;
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: clamp(1rem, 2.5vw, 1.5rem);
+            padding-top: clamp(4.5rem, 12vw, 5.5rem);
+            padding-bottom: 1.5rem;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .guest-name {
+            width: 100%;
+            background: transparent;
+            color: var(--white);
+            font-family: "Fund", Tahoma, sans-serif;
+            font-size: clamp(1rem, 3.2vw, 1.75rem);
+            font-weight: 500;
+            line-height: 1.5;
+            padding: clamp(0.5rem, 1.5vw, 0.75rem) clamp(0.85rem, 2.5vw, 1.25rem);
+            word-break: break-word;
+        }
+
+        .copy,
+        .decline-copy {
+            max-width: 38rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: var(--white);
+        }
+
+        .copy p,
+        .decline-copy p {
+            font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+            line-height: 1.9;
+            color: var(--white);
+        }
+
+        .copy .highlight,
+        .copy .muted,
+        .copy strong {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .copy .muted {
+            font-size: clamp(0.9rem, 2.2vw, 1.02rem);
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .decline-copy .en {
+            direction: ltr;
+            text-align: center;
+            font-family: "Fund", Tahoma, sans-serif;
+            color: var(--white);
+            opacity: 0.92;
+        }
+
+        .decline-copy a {
+            color: var(--white);
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        #viewAccept,
+        #viewDecline {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1rem, 2.5vw, 1.5rem);
+        }
+
+        .qr-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .qr-frame {
+            background: var(--white);
+            padding: 0.85rem;
+            box-shadow: 0 10px 30px rgba(0, 38, 80, 0.12);
+        }
+
+        .qr-frame img {
+            display: block;
+            width: min(200px, 55vw);
+            height: auto;
+        }
+
+        .btn-download {
+            appearance: none;
+            display: inline-block;
+            border: 0;
+            background: #ffffff;
+            color: #313131;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 0.85rem 1.75rem;
+            border-radius: 36px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .qr-wrap p {
+            max-width: 38rem;
+            font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+            line-height: 1.9;
+            color: var(--white);
+        }
+
+        .btn-download:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        #viewConfirm {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1rem, 2.5vw, 1.5rem);
+        }
+
+        .confirm-copy {
+            max-width: 38rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            color: var(--white);
+            text-align: center;
+        }
+
+        .confirm-copy p {
+            font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+            line-height: 1.9;
+            color: var(--white);
+        }
+
+        .confirm-copy .en {
+            direction: ltr;
+            font-family: "Fund", Tahoma, sans-serif;
+            opacity: 0.9;
+            font-size: clamp(0.88rem, 2.1vw, 1rem);
+        }
+
+        .confirm-error {
+            color: #ffd0d0;
+            font-size: 0.9rem;
+            min-height: 1.25rem;
+        }
+
+        .decline-reasons {
+            width: min(100%, 32rem);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.75rem;
+            text-align: left;
+            color: var(--white);
+        }
+
+        .decline-reasons p {
+            font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+            line-height: 1.6;
+        }
+
+        .decline-reasons label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            font-size: clamp(0.92rem, 2.2vw, 1.02rem);
+            line-height: 1.45;
+            cursor: pointer;
+        }
+
+        .decline-reasons input[type="radio"] {
+            margin-top: 0.22rem;
+            flex: 0 0 auto;
+            accent-color: #ffffff;
+        }
+
+        .decline-reasons textarea {
+            width: 100%;
+            min-height: 5rem;
+            border: 0;
+            border-radius: 8px;
+            padding: 0.75rem 0.85rem;
+            font: inherit;
+            color: #140c09;
+            background: #ffffff;
+            resize: vertical;
+        }
+
+        .btn-wallet.hidden {
+            display: none;
+        }
+
+        .wallet-hint {
+            margin-top: 0.65rem;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .brand-logo {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 18px);
+            right: clamp(16px, 4vw, 32px);
+            width: clamp(128px, 34vw, 180px);
+            margin: 0;
+            z-index: 3;
+        }
+
+        .brand-logo img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --logo-width: clamp(140px, 40vw, 180px);
+            }
+
+            .copy,
+            .decline-copy {
+                max-width: 100%;
+            }
+
+            .btn-download {
+                width: min(100%, 260px);
+                font-size: 0.9rem;
+                padding: 0.75rem 1.25rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            :root {
+                --logo-width: clamp(148px, 46vw, 200px);
+            }
+
+            .guest-name {
+                font-size: 0.95rem;
+            }
+
+            .qr-frame img {
+                width: min(160px, 50vw);
+            }
+        }
+
+        @media (max-height: 700px) {
+            .page {
+                justify-content: flex-start;
+                gap: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="brand-logo">
+        <img src="assets/rsvp/logo.png" alt="azm Academy" />
+    </div>
+    <main class="page">
+
+        <div class="guest-name hidden" id="guestName"></div>
+
+        <!-- CONFIRM (shown until guest taps in a real browser) -->
+        <section id="viewConfirm" class="hidden" aria-live="polite">
+            <div class="confirm-copy">
+                <p id="confirmTextAr"></p>
+                <p class="en" id="confirmTextEn">Please confirm your attendance.</p>
+            </div>
+            <div id="declineReasons" class="decline-reasons hidden">
+                <p>Please let us know why you’re unable to attend:</p>
+                <label><input type="radio" name="declineReason" value="I have a prior commitment"> I have a prior commitment</label>
+                <label><input type="radio" name="declineReason" value="Personal reasons."> Personal reasons.</label>
+                <label><input type="radio" name="declineReason" value="Other"> Other (please specify).</label>
+                <textarea id="declineReasonNote" class="hidden" maxlength="500" placeholder="Please specify"></textarea>
+            </div>
+            <button type="button" class="btn-download" id="btnConfirmRsvp">Accept</button>
+            <p class="confirm-error" id="confirmError" aria-live="polite"></p>
+        </section>
+
+        <!-- ACCEPT -->
+        <section id="viewAccept" class="hidden" aria-live="polite">
+            <div class="copy">
+                <p id="dearLine">Dear Guest,</p>
+                <p>Thank you for confirming your attendance! Please note that your invitation is personal and strictly non-transferable.</p>
+            </div>
+
+            <div class="qr-wrap">
+                <div class="qr-frame">
+                    <img id="qrImage" alt="QR code to open your E-Badge" width="240" height="240" />
+                </div>
+                <p>Please scan the QR Code above from your mobile device to access your E-Badge or click the link below</p>
+                <button type="button" class="btn-download" id="btnViewEbadge">Download E-Badge</button>
+                <a class="btn-download btn-wallet hidden" id="btnAppleWallet" href="#">Add to Apple Wallet</a>
+                <p class="wallet-hint hidden" id="walletHint">Safari adds the pass directly. Chrome on iPhone downloads a .pkpass file — open it to add it to Wallet.</p>
+                <p>To ensure a smooth entry, we recommend saving the QR code or E-Badge to your mobile device for quick scanning at the registration area. Please note that your E-Badge will be updated with your table details closer to the date of the event.</p>
+                <p>For any inquiries, feel free to contact us at the azm Academy Corporate Communications team.</p>
+                <p>Warm regards!</p>
+                <p class="confirm-error" id="acceptError" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- DECLINE -->
+        <section id="viewDecline" class="hidden" aria-live="polite">
+            <div class="decline-copy">
+                <p>Thank you for your response. We hope to see you at a future event. If your plans change, please contact the event team.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function() {
+            var API_BASE = "https://udcwebapi2025-avdxdce9gngffkgx.uaenorth-01.azurewebsites.net";
+
+            function isExcellenceAwards(params) {
+                var host = (location.hostname || "").toLowerCase();
+                if (host === "excellenceawards2026.com" || host === "www.excellenceawards2026.com") return true;
+                var eventName = (params.get("eventname") || "").trim().toLowerCase();
+                return eventName === "excellenceawards" || params.has("cmc");
+            }
+            var eventApi = "AZM";
+            var params = new URLSearchParams(window.location.search);
+            var status = (params.get("status") || "").trim().toLowerCase();
+            var name = (params.get("name") || "").trim();
+            var uniqueId = (params.get("uniqueId") || params.get("UniqueId") || params.get("id") || "").trim();
+            var qr = (params.get("qr") || "").trim();
+
+            var guestEl = document.getElementById("guestName");
+            var viewConfirm = document.getElementById("viewConfirm");
+            var viewAccept = document.getElementById("viewAccept");
+            var viewDecline = document.getElementById("viewDecline");
+            var qrImage = document.getElementById("qrImage");
+            var dearLine = document.getElementById("dearLine");
+            var btnViewEbadge = document.getElementById("btnViewEbadge");
+            var btnWallet = document.getElementById("btnAppleWallet");
+            var walletHint = document.getElementById("walletHint");
+            var btnConfirm = document.getElementById("btnConfirmRsvp");
+            var confirmTextAr = document.getElementById("confirmTextAr");
+            var confirmTextEn = document.getElementById("confirmTextEn");
+            var confirmError = document.getElementById("confirmError");
+            var acceptError = document.getElementById("acceptError");
+            var declineReasons = document.getElementById("declineReasons");
+            var declineReasonNote = document.getElementById("declineReasonNote");
+
+            var isAcceptIntent = status === "accept" || status === "accepted";
+            var isDeclineIntent = status === "decline" || status === "declined";
+            var apiStatus = isAcceptIntent ? "Accepted" : (isDeclineIntent ? "Declined" : "");
+            var storageKey = uniqueId && apiStatus ? ("azm-rsvp-commit:" + uniqueId + ":" + apiStatus) : "";
+            var commitInFlight = false;
+
+            var displayName = name || "Guest";
+            if (!/^dear\b/i.test(displayName)) displayName = "Dear " + displayName;
+            if (!/,\s*$/.test(displayName)) displayName += ",";
+            if (guestEl) guestEl.textContent = displayName;
+            if (dearLine) dearLine.textContent = displayName;
+
+            function hideAllViews() {
+                if (viewConfirm) viewConfirm.classList.add("hidden");
+                if (viewAccept) viewAccept.classList.add("hidden");
+                if (viewDecline) viewDecline.classList.add("hidden");
+            }
+
+            function confirmButtonLabel() {
+                return isDeclineIntent ? "Decline" : "Accept";
+            }
+
+            function showConfirmView() {
+                hideAllViews();
+                if (guestEl) guestEl.classList.remove("hidden");
+                if (!viewConfirm) return;
+                viewConfirm.classList.remove("hidden");
+                if (btnConfirm) btnConfirm.textContent = confirmButtonLabel();
+                if (declineReasons) {
+                    var showReasons = isDeclineIntent;
+                    declineReasons.classList.toggle("hidden", !showReasons);
+                }
+                if (isAcceptIntent) {
+                    if (confirmTextAr) confirmTextAr.textContent = "";
+                    if (confirmTextEn) confirmTextEn.textContent = "Please confirm your attendance.";
+                    document.title = "Confirm attendance | azm Academy";
+                } else if (isDeclineIntent) {
+                    if (confirmTextAr) confirmTextAr.textContent = "";
+                    if (confirmTextEn) confirmTextEn.textContent = "Please confirm that you cannot attend.";
+                    document.title = "Confirm decline | azm Academy";
+                }
+            }
+
+            function showResultView(nextStatus) {
+                hideAllViews();
+                if (nextStatus === "accept" || nextStatus === "accepted") {
+                    viewAccept.classList.remove("hidden");
+                    if (guestEl) guestEl.classList.add("hidden");
+                    document.title = "Attendance confirmed | azm Academy";
+                } else if (nextStatus === "decline" || nextStatus === "declined") {
+                    viewDecline.classList.remove("hidden");
+                    document.title = "Decline confirmed | azm Academy";
+                } else {
+                    showConfirmView();
+                }
+            }
+
+            function isAppleDevice() {
+                var ua = navigator.userAgent || "";
+                var platform = navigator.platform || "";
+                if (/iPhone|iPad|iPod/i.test(ua)) return true;
+                if (platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+                if (/Macintosh|Mac OS X/i.test(ua) && !/Android/i.test(ua)) return true;
+                return false;
+            }
+
+            function applyWallet(unique) {
+                if (!btnWallet || !unique || !isAppleDevice()) return;
+                btnWallet.href = API_BASE + "/api/" + eventApi + "/wallet/" + encodeURIComponent(unique);
+                btnWallet.classList.remove("hidden");
+                if (walletHint) {
+                    walletHint.classList.remove("hidden");
+                    walletHint.textContent = "Safari adds the pass directly. Chrome on iPhone downloads a .pkpass file — open it to add it to Wallet.";
+                }
+            }
+
+            var PUBLIC_SITE = "https://azm-edu-invitation.com/azm";
+            var ebadgePath = uniqueId ? ("/ebadge.html?id=" + encodeURIComponent(uniqueId)) : "";
+            var ebadgeUrl = uniqueId ? (PUBLIC_SITE + ebadgePath) : "";
+
+            function saveBlob(blob, filename) {
+                var objectUrl = URL.createObjectURL(blob);
+                var link = document.createElement("a");
+                link.href = objectUrl;
+                link.download = filename;
+                link.rel = "noopener";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(function() {
+                    URL.revokeObjectURL(objectUrl);
+                }, 1500);
+            }
+
+            function downloadEbadge() {
+                if (!uniqueId || !btnViewEbadge) return;
+                var filename = "azm-E-Badge.jpg";
+                var url = API_BASE + "/api/" + eventApi + "/qr-card/" + encodeURIComponent(uniqueId) + "?download=1";
+                var previousLabel = btnViewEbadge.textContent;
+                btnViewEbadge.disabled = true;
+                btnViewEbadge.textContent = "Downloading…";
+                if (acceptError) acceptError.textContent = "";
+
+                fetch(url, {
+                        mode: "cors",
+                        cache: "no-store"
+                    })
+                    .then(function(res) {
+                        if (!res.ok) throw new Error("E-Badge download failed");
+                        return res.blob();
+                    })
+                    .then(function(blob) {
+                        var file = new File([blob], filename, {
+                            type: blob.type || "image/jpeg"
+                        });
+                        var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+                        if (phone && navigator.canShare && navigator.canShare({
+                                files: [file]
+                            })) {
+                            return navigator.share({
+                                files: [file],
+                                title: "E-Badge"
+                            }).catch(function(err) {
+                                if (err && err.name === "AbortError") return;
+                                saveBlob(blob, filename);
+                            });
+                        }
+                        saveBlob(blob, filename);
+                    })
+                    .catch(function() {
+                        if (acceptError) acceptError.textContent = "Could not download the E-Badge. Please try again.";
+                    })
+                    .then(function() {
+                        btnViewEbadge.disabled = false;
+                        btnViewEbadge.textContent = previousLabel;
+                    });
+            }
+
+            if (btnViewEbadge) {
+                btnViewEbadge.addEventListener("click", function(ev) {
+                    if (ev) ev.preventDefault();
+                    downloadEbadge();
+                });
+            }
+
+            if (qrImage && ebadgeUrl && window.QRious) {
+                qrImage.src = new QRious({
+                    value: ebadgeUrl,
+                    size: 480,
+                    level: "Q"
+                }).toDataURL();
+            }
+
+            if (uniqueId) {
+                applyWallet(uniqueId);
+            }
+
+            function alreadyCommitted() {
+                if (!storageKey) return false;
+                try {
+                    return sessionStorage.getItem(storageKey) === "1";
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            // Accept and Decline only open this page. Status changes after Confirm.
+            if (!apiStatus) {
+                showConfirmView();
+                if (confirmError) confirmError.textContent = "Invalid RSVP link.";
+                if (btnConfirm) btnConfirm.disabled = true;
+            } else if (alreadyCommitted()) {
+                showResultView(status);
+            } else {
+                showConfirmView();
+            }
+
+            if (declineReasons) {
+                declineReasons.addEventListener("change", function(ev) {
+                    if (!ev.target || ev.target.name !== "declineReason" || !declineReasonNote) return;
+                    declineReasonNote.classList.toggle("hidden", ev.target.value !== "Other");
+                });
+            }
+
+            function declinePayload() {
+                if (!isDeclineIntent) return {};
+                var selected = document.querySelector('input[name="declineReason"]:checked');
+                var reason = selected ? selected.value : "";
+                var note = declineReasonNote ? declineReasonNote.value.trim() : "";
+                return {
+                    declineReason: reason,
+                    declineReasonNote: reason === "Other" ? note : ""
+                };
+            }
+
+            function updateBackendStatus() {
+                if (!uniqueId || !apiStatus || commitInFlight) return;
+                commitInFlight = true;
+                if (btnConfirm) {
+                    btnConfirm.disabled = true;
+                    btnConfirm.textContent = isDeclineIntent ? "Declining…" : "Accepting…";
+                }
+                if (confirmError) confirmError.textContent = "";
+
+                fetch(API_BASE + "/api/" + eventApi + "/user-status", {
+                    method: "POST",
+                    mode: "cors",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                        "X-AZM-Rsvp-Commit": "1"
+                    },
+                    body: JSON.stringify(Object.assign({
+                        uniqueId: uniqueId,
+                        status: apiStatus
+                    }, declinePayload()))
+                }).then(function(res) {
+                    return res.text().then(function(text) {
+                        var body = {};
+                        try {
+                            body = text ? JSON.parse(text) : {};
+                        } catch (e) {}
+                        return {
+                            ok: res.ok,
+                            body: body
+                        };
+                    });
+                }).then(function(result) {
+                    commitInFlight = false;
+                    if (result.ok) {
+                        try {
+                            if (storageKey) sessionStorage.setItem(storageKey, "1");
+                        } catch (e) {}
+                        var shown = (result.body && result.body.status) ?
+                            String(result.body.status).toLowerCase() :
+                            status;
+                        showResultView(shown);
+                        return;
+                    }
+                    if (btnConfirm) {
+                        btnConfirm.disabled = false;
+                        btnConfirm.textContent = confirmButtonLabel();
+                    }
+                    var failText = (result.body && result.body.message) ?
+                        String(result.body.message) :
+                        "Could not save your reply. Please try again.";
+                    if (confirmError) confirmError.textContent = failText;
+                    if (acceptError) acceptError.textContent = failText;
+                    console.error("RSVP update failed", result.body);
+                }).catch(function(err) {
+                    commitInFlight = false;
+                    if (btnConfirm) {
+                        btnConfirm.disabled = false;
+                        btnConfirm.textContent = confirmButtonLabel();
+                    }
+                    if (confirmError) confirmError.textContent = "Could not connect. Please try again.";
+                    if (acceptError) acceptError.textContent = "Could not connect. Please try again.";
+                    console.error("RSVP update request failed", err);
+                });
+            }
+
+            if (btnConfirm) {
+                btnConfirm.addEventListener("click", function(ev) {
+                    // Ignore synthetic clicks from bots/scripts; require a real user gesture.
+                    if (ev && ev.isTrusted === false) return;
+                    if (typeof navigator !== "undefined" && navigator.webdriver) return;
+                    updateBackendStatus();
+                });
+            }
+
+        })();
+    </script>
+</body>
+
+</html>
