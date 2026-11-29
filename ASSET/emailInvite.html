@@ -3,35 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Invitation | azm Academy</title>
+  <title>Invitation | azm Academy Tourism and Hospitality Program Inauguration</title>
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="stylesheet" href="assets/css/fund.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #f2f4f7; font-family: "Fund", Arial, sans-serif; color: #1f2937; }
+    body { background: #f2f4f7; font-family: "Fund", Arial, sans-serif; }
     .wrap { max-width: 800px; margin: 0 auto; background: #fff; }
     .wrap img { display: block; width: 100%; height: auto; }
-    .name-text { display: none; background: #025d4d; color: #d9a15b; text-align: center; font-weight: 600; font-size: clamp(1.4rem, 5vw, 2.4rem); padding: 1.6em 1em; }
-    .rsvp { text-align: center; padding: 30px 24px 32px; }
-    .rsvp p { font-size: 1.05rem; margin-bottom: 14px; }
-    .rsvp a { display: inline-block; background: #025d4d; color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; padding: 16px 56px; border-radius: 6px; }
-    .location { display: block; padding-bottom: 24px; }
+    .wrap a { display: block; }
+    /* Fallback name bar (same look as the API image) */
+    .name-text { display: none; background: #fff; padding: 0 6.7%; }
+    .name-text span { display: block; background: #025d4d; color: #fff; text-align: center; font-weight: 600; font-size: clamp(1rem, 3.4vw, 1.5rem); line-height: 1.2; padding: 0.55em 1em; }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <img src="assets/email/azm-header.jpg" alt="azm Academy" />
+    <img src="assets/email/v2/header.jpg" alt="azm Academy" />
     <img id="nameCard" alt="" />
-    <div class="name-text" id="nameText"></div>
-    <img id="content" alt="azm Academy is pleased to invite you to attend its First Graduation Ceremony." />
-    <img id="signature" alt="azm Academy" />
-    <div class="rsvp">
-      <p>Kindly RSVP by clicking the button below</p>
-      <a id="btnRsvp" href="rsvp.html">RSVP</a>
-    </div>
-    <a class="location" href="https://maps.app.goo.gl/ruBz3TR22Bp168FB6" target="_blank" rel="noopener">
-      <img src="assets/email/location.jpg" alt="View the venue location" />
-    </a>
+    <div class="name-text" id="nameText"><span id="nameTextInner"></span></div>
+    <a id="infoLink" href="rsvp.html"><img id="info" alt="azm Academy invites you to the Tourism and Hospitality Program Inauguration. Tuesday, December 8, 2026, 10:00 AM - 12:00 PM, King Saud University. Click to RSVP." /></a>
+    <a href="https://maps.app.goo.gl/ruBz3TR22Bp168FB6" target="_blank" rel="noopener"><img src="assets/email/v2/location.jpg" alt="View the venue location" /></a>
+    <img id="footer" alt="We look forward to welcoming you. azm Academy" />
   </main>
   <script>
     (function () {
@@ -41,32 +34,25 @@
       var id = (q.get("uniqueId") || q.get("id") || "").trim();
       var type = (q.get("type") || q.get("UserType") || "").toLowerCase().replace(/[\s_-]/g, "");
 
-      // Ministry = tier1, VIP Guest = tier2, Students = tier3
-      var tier = (type === "ministry" || type === "deputygovernor" || type === "tier1") ? "tier1"
-        : (type === "students" || type === "student" || type === "tier3") ? "tier3" : "tier2";
-      var prefix = tier === "tier1" ? "" : (tier === "tier3" ? "Congratulations " : "Dear ");
+      // Ministry / VIP Guest / Students each have their own info and footer images.
+      var folder = (type === "ministry" || type === "deputygovernor" || type === "tier1") ? "ministry"
+        : (type === "students" || type === "student" || type === "tier3") ? "students" : "vipguest";
+      document.getElementById("info").src = "assets/email/v2/" + folder + "/info.jpg";
+      document.getElementById("footer").src = "assets/email/v2/" + folder + "/footer.jpg";
 
-      document.getElementById("content").src = "assets/email/" + tier + "/content.jpg";
-      document.getElementById("signature").src = "assets/email/" + tier + "/signature.jpg";
-
-      // Name card image comes from the API; if it can't load, show the name as text instead.
+      // Name bar image comes from the API; if it can't load, the same bar is drawn in HTML.
+      var greeting = "Dear " + (name || "Guest") + ",";
       var card = document.getElementById("nameCard");
-      var text = document.getElementById("nameText");
-      var greeting = prefix + (name || "Guest") + ",";
       card.alt = greeting;
-      text.textContent = greeting;
-      function showText() { card.style.display = "none"; text.style.display = "block"; }
-      if (id) {
-        card.onerror = showText;
-        card.src = API + "/name-card/" + encodeURIComponent(id);
-      } else {
-        showText();
-      }
+      document.getElementById("nameTextInner").textContent = greeting;
+      function showText() { card.style.display = "none"; document.getElementById("nameText").style.display = "block"; }
+      if (id) { card.onerror = showText; card.src = API + "/name-card/" + encodeURIComponent(id); } else { showText(); }
 
+      // Tapping the info (with "Click to RSVP") opens the RSVP page, which asks Accept or Decline.
       var n = new URLSearchParams();
       if (name) n.set("name", name);
       if (id) n.set("uniqueId", id);
-      document.getElementById("btnRsvp").href = "rsvp.html" + (n.toString() ? "?" + n.toString() : "");
+      document.getElementById("infoLink").href = "rsvp.html" + (n.toString() ? "?" + n.toString() : "");
     })();
   </script>
 </body>
