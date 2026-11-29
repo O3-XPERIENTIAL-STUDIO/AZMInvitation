@@ -665,15 +665,40 @@
                 if (guestEl) guestEl.classList.remove("hidden");
                 var viewChoose = document.getElementById("viewChoose");
                 if (viewChoose) viewChoose.classList.remove("hidden");
-                var chooseLink = function(choice) {
-                    var next = new URLSearchParams(window.location.search);
-                    next.set("status", choice);
-                    return window.location.pathname + "?" + next.toString();
+                var setIntent = function(choice) {
+                    status = choice;
+                    isAcceptIntent = choice === "accept";
+                    isDeclineIntent = choice === "decline";
+                    apiStatus = isAcceptIntent ? "Accepted" : "Declined";
+                    storageKey = "azm-rsvp-commit:" + uniqueId + ":" + apiStatus;
+                    try {
+                        var next = new URLSearchParams(window.location.search);
+                        next.set("status", choice);
+                        history.replaceState(null, "", window.location.pathname + "?" + next.toString());
+                    } catch (e) {}
                 };
                 var chooseAccept = document.getElementById("btnChooseAccept");
                 var chooseDecline = document.getElementById("btnChooseDecline");
-                if (chooseAccept) chooseAccept.href = chooseLink("accept");
-                if (chooseDecline) chooseDecline.href = chooseLink("decline");
+                if (chooseAccept) {
+                    chooseAccept.addEventListener("click", function(ev) {
+                        if (ev) ev.preventDefault();
+                        // Real user tap only (link scanners can't accept for the guest).
+                        if (ev && ev.isTrusted === false) return;
+                        if (typeof navigator !== "undefined" && navigator.webdriver) return;
+                        // Accept is recorded straight away: no second confirm.
+                        setIntent("accept");
+                        showConfirmView();
+                        updateBackendStatus();
+                    });
+                }
+                if (chooseDecline) {
+                    chooseDecline.addEventListener("click", function(ev) {
+                        if (ev) ev.preventDefault();
+                        // Decline shows the reasons on this page, then one Decline button submits.
+                        setIntent("decline");
+                        showConfirmView();
+                    });
+                }
                 document.title = "RSVP | azm Academy";
             } else if (!apiStatus) {
                 showConfirmView();
