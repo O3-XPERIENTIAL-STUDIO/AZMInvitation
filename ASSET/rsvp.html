@@ -319,6 +319,24 @@
             display: none !important;
         }
 
+        .choose-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .choose-buttons .btn-download {
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-choose-decline {
+            background: transparent !important;
+            color: #ffffff !important;
+            border: 2px solid #ffffff !important;
+        }
+
         @keyframes fadeUp {
             from {
                 opacity: 0;
@@ -378,6 +396,17 @@
     <main class="page">
 
         <div class="guest-name hidden" id="guestName"></div>
+
+        <!-- CHOOSE (single RSVP button in the invite email lands here) -->
+        <section id="viewChoose" class="hidden" aria-live="polite">
+            <div class="confirm-copy">
+                <p class="en">Will you attend the azm Academy First Graduation Ceremony?</p>
+            </div>
+            <div class="choose-buttons">
+                <a class="btn-download" id="btnChooseAccept" href="#">Accept</a>
+                <a class="btn-download btn-choose-decline" id="btnChooseDecline" href="#">Decline</a>
+            </div>
+        </section>
 
         <!-- CONFIRM (shown until guest taps in a real browser) -->
         <section id="viewConfirm" class="hidden" aria-live="polite">
@@ -477,6 +506,8 @@
                 if (viewConfirm) viewConfirm.classList.add("hidden");
                 if (viewAccept) viewAccept.classList.add("hidden");
                 if (viewDecline) viewDecline.classList.add("hidden");
+                var vc = document.getElementById("viewChoose");
+                if (vc) vc.classList.add("hidden");
             }
 
             function confirmButtonLabel() {
@@ -628,7 +659,23 @@
             }
 
             // Accept and Decline only open this page. Status changes after Confirm.
-            if (!apiStatus) {
+            if (!apiStatus && uniqueId) {
+                // Single RSVP button: let the guest choose, then continue with the normal confirm step.
+                hideAllViews();
+                if (guestEl) guestEl.classList.remove("hidden");
+                var viewChoose = document.getElementById("viewChoose");
+                if (viewChoose) viewChoose.classList.remove("hidden");
+                var chooseLink = function(choice) {
+                    var next = new URLSearchParams(window.location.search);
+                    next.set("status", choice);
+                    return window.location.pathname + "?" + next.toString();
+                };
+                var chooseAccept = document.getElementById("btnChooseAccept");
+                var chooseDecline = document.getElementById("btnChooseDecline");
+                if (chooseAccept) chooseAccept.href = chooseLink("accept");
+                if (chooseDecline) chooseDecline.href = chooseLink("decline");
+                document.title = "RSVP | azm Academy";
+            } else if (!apiStatus) {
                 showConfirmView();
                 if (confirmError) confirmError.textContent = "Invalid RSVP link.";
                 if (btnConfirm) btnConfirm.disabled = true;
