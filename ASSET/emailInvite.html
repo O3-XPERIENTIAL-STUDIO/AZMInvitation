@@ -50,9 +50,10 @@
       var name = (q.get("name") || q.get("GuestName") || "").trim();
       var id = (q.get("uniqueId") || q.get("id") || "").trim();
       var type = (q.get("type") || q.get("UserType") || "").toLowerCase().replace(/[\s_-]/g, "");
-      var prefix = type === "students" || type === "student" ? "Congratulations " : (type === "deputygovernor" ? "" : "Dear ");
+      var isMinistry = type === "ministry" || type === "deputygovernor";
+      var prefix = type === "students" || type === "student" ? "Congratulations " : (isMinistry ? "" : "Dear ");
       document.getElementById("greeting").textContent = (prefix + (name || "Guest")).trim() + ",";
-      if (type === "deputygovernor") {
+      if (isMinistry) {
         document.getElementById("p1").textContent = "azm Academy is pleased to invite you to inaugurate its First Graduation Ceremony, celebrating the academy\u2019s first cohort of graduates across specialized applied training programs.";
         document.getElementById("p3").classList.remove("hidden");
       }
